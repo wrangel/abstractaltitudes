@@ -1,5 +1,5 @@
 {
-  "_about": "Crawler decisions, reviewed one by one on 2026-11-12 (AI Crawl Control list) and from the first weekly check (visitors outside that list). Keys are user-agent tokens, matched case-insensitively as substrings — the same names public/robots.txt uses. Enforcement lives in Cloudflare (AI Crawl Control → Security) and robots.txt; this file is what scripts/check-ai-crawlers.mjs compares visitors against. 'ignore' = not part of the AI policy (SEO, monitoring, link previews). 'verifiedByCloudflare' = allowed crawlers Cloudflare verifies by origin (cf.client.bot); they are deliberately NOT exceptions in the 'Block unverified bots' rule, so a fake Googlebot is still blocked.",
+  "_about": "Crawler decisions, reviewed one by one on 2026-11-12 (AI Crawl Control list) and from the first weekly check (visitors outside that list). Keys are user-agent tokens, matched case-insensitively as substrings — the same names public/robots.txt uses. Enforcement lives in Cloudflare (AI Crawl Control → Security) and robots.txt; this file is what scripts/check-ai-crawlers.mjs compares visitors against. 'ignore' = not part of the AI policy (SEO, monitoring, link previews). 'verifiedByCloudflare' = allowed crawlers Cloudflare verifies by origin (cf.client.bot); they are deliberately NOT exceptions in the 'Block unverified bots' rule, so a fake Googlebot is still blocked. Since 2026-11-30: unverified and unknown crawlers go to 'ignore' — 'Block unverified bots' already stops them, and the block list (WAF rule 2) has a 4096-character limit; 'block' is for verified crawlers and for those that are clearly AI.",
   "allow": {
     "Googlebot": "Google Search. Gemini training opted out via Google-Extended in robots.txt",
     "bingbot": "Bing, and through it DuckDuckGo, Ecosia, Yahoo, Qwant",
@@ -79,7 +79,11 @@
     "ShapBot": "Parallel — web search API for AI agents (weekly check 2026-11-23)",
     "YandexBot": "Yandex search; negligible reach for this site, no known clean AI opt-out — same call as Baidu (weekly check 2026-11-23)",
     "domains-distillery": "validus.ai — domain data for an AI company (weekly check 2026-11-23)",
-    "NuffstoresShoppingBot": "shopping price scraper (weekly check 2026-11-23)"
+    "NuffstoresShoppingBot": "shopping price scraper (weekly check 2026-11-23)",
+    "Dataprovider.com": "sells web data as datasets, also for AI; verified by Cloudflare as a 'search engine' (weekly check 2026-11-30)",
+    "KeenableBot": "keenable.ai — AI search; verified by Cloudflare (weekly check 2026-11-30)",
+    "AgentTrustBot": "'purpose=AI agent directory' in its own user agent (weekly check 2026-11-30)",
+    "HuaweiCrawler": "Huawei — same call as PetalBot (weekly check 2026-11-30)"
   },
   "ignore": {
     "AhrefsBot": "SEO tool, not AI",
@@ -95,6 +99,14 @@
     "TurnitinBot": "plagiarism checker",
     "domains-crawler": "ads.txt survey, one request per domain (weekly check 2026-11-16)",
     "wfcensusBot": "web census statistics, not AI; stays blocked as unverified (weekly check 2026-11-23)",
-    "NMMapper-ReconBot": "security reconnaissance scanner, not AI; stays blocked as unverified (weekly check 2026-11-23)"
+    "NMMapper-ReconBot": "security reconnaissance scanner, not AI; stays blocked as unverified (weekly check 2026-11-23)",
+    "Kaupr": "unknown; 99 requests; stays blocked as unverified (weekly check 2026-11-30)",
+    "DomainMetaDataBot": "domain metadata; stays blocked as unverified (weekly check 2026-11-30)",
+    "PipericBot": "unknown; stays blocked as unverified (weekly check 2026-11-30)",
+    "Spiderworld-LAB": "unknown; stays blocked as unverified (weekly check 2026-11-30)",
+    "BigCrawl": "'public website catalog'; stays blocked as unverified (weekly check 2026-11-30)",
+    "TrustedByPeople.com": "trust/review directory; stays blocked as unverified (weekly check 2026-11-30)",
+    "dulenobot": "unknown; stays blocked as unverified (weekly check 2026-11-30)",
+    "PageHubBot": "unknown; stays blocked as unverified (weekly check 2026-11-30)"
   }
 }

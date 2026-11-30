@@ -80,6 +80,10 @@ User-agent: ShapBot
 User-agent: YandexBot
 User-agent: domains-distillery
 User-agent: NuffstoresShoppingBot
+User-agent: Dataprovider.com
+User-agent: KeenableBot
+User-agent: AgentTrustBot
+User-agent: HuaweiCrawler
 Disallow: /
 
 # Everyone else, including Googlebot, Bingbot, Applebot, DuckDuckBot,

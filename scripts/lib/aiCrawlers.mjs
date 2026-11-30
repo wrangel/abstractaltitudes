@@ -144,14 +144,27 @@ export function findUnreviewed(rows, decisions, directory = []) {
   return [...merged.values()].sort((a, b) => b.requests - a.requests);
 }
 
-/** A first suggestion, following the rule used for the reviewed list. */
+/**
+ * A first suggestion, following the rule used for the reviewed list.
+ *
+ * Since 2026-11-30: an unverified crawler is already stopped by "Block
+ * unverified bots", so it goes to `block` (and into rule 2) only when it is
+ * clearly AI. Unknown ones go to `ignore` — rule 2 has a size limit (see
+ * RULE_EXPRESSION_LIMIT), and should Cloudflare ever verify one, it returns
+ * here as "allowed (verified)".
+ */
 export function suggest(bot) {
   const c = bot.category.toUpperCase();
   if (/SEARCH.ENGINE.CRAWLER/.test(c) && !/AI.(CRAWLER|ASSISTANT|SEARCH)/.test(c)) {
     return "probably allow — search engine; check reach and whether it trains AI";
   }
   if (/ARCHIV|ACADEMIC/.test(c)) return "your call — archive or research";
-  return "probably block — AI, agent or unknown crawler";
+  if (bot.verified) return "probably block — AI, agent or unknown crawler";
+  const named = `${bot.name} ${bot.userAgent ?? ""}`;
+  if (/\bAI\b|\.ai\b|agent|LLM|GPT/i.test(named)) {
+    return "probably block — calls itself AI or agent";
+  }
+  return "probably ignore — already blocked as unverified; block only if clearly AI";
 }
 
 /**
@@ -188,7 +201,7 @@ ${rows.join("\n")}
 2. Run \`node scripts/check-ai-crawlers.mjs --waf\` and paste the two expressions into the Cloudflare rules of the same names (Security → WAF → Custom rules). For a verified bot listed in AI Crawl Control, its switch there works too.
 3. This issue closes itself on the next run once nothing is unreviewed.
 
-Rule of thumb: allow search engines and archives; block everything that trains, answers or acts for AI. Never block link-preview fetchers or certificate checks.`;
+Rule of thumb: allow search engines and archives; block everything that trains, answers or acts for AI. Never block link-preview fetchers or certificate checks. Unverified and unknown → \`ignore\`: they stay blocked, and the block list (WAF rule 2) has a size limit.`;
 }
 
 /** Host the firewall rules apply to. Never media.: Bunny pulls images there. */
@@ -206,6 +219,14 @@ const uaContains = (t) => `lower(http.user_agent) contains ${quote(t)}`;
  * lets through; duplicates AI Crawl Control harmlessly so one place stays
  * authoritative.
  */
+/**
+ * Cloudflare's limit for one custom-rule expression on this plan is 4096
+ * characters. The tests fail well before that, so the list gets trimmed
+ * (unverified entries can move to `ignore`) instead of the rule silently
+ * refusing to save.
+ */
+export const RULE_EXPRESSION_LIMIT = 4096;
+
 export function blockListExpression(decisions) {
   return Object.keys(decisions.block ?? {})
     .map((t) => `(${uaContains(t)})`)

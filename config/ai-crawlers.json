@@ -107,6 +107,10 @@
     "BigCrawl": "'public website catalog'; stays blocked as unverified (weekly check 2026-11-30)",
     "TrustedByPeople.com": "trust/review directory; stays blocked as unverified (weekly check 2026-11-30)",
     "dulenobot": "unknown; stays blocked as unverified (weekly check 2026-11-30)",
-    "PageHubBot": "unknown; stays blocked as unverified (weekly check 2026-11-30)"
+    "PageHubBot": "unknown; stays blocked as unverified (weekly check 2026-11-30)",
+    "domainsbot": "domain data (Pandalytics); stays blocked as unverified (weekly check 2026-12-07)",
+    "getdomaindata": "domain data; stays blocked as unverified (weekly check 2026-12-07)",
+    "EngagemiiBot": "unknown; stays blocked as unverified (weekly check 2026-12-07)",
+    "webatlabot": "web catalog (webatla.com); stays blocked as unverified (weekly check 2026-12-07)"
   }
 }

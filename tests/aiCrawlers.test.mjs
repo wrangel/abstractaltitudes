@@ -21,6 +21,8 @@ import {
   BOT_WORDS,
   RULE_EXPRESSION_LIMIT,
   suggest,
+  caughtByRule1,
+  rightNow,
 } from "../scripts/lib/aiCrawlers.mjs";
 
 const decisions = JSON.parse(
@@ -322,7 +324,7 @@ test("suggestions: unverified unknowns are ignored, AI is blocked", () => {
     category,
   });
   assert.match(
-    suggest(bot("Kaupr", "Mozilla/5.0 (compatible; Kaupr/1.0)")),
+    suggest(bot("Kaupr", "Mozilla/5.0 (compatible; Kaupr/1.0; +https://kaupr.com/about/crawler)")),
     /^probably ignore/,
   );
   assert.match(
@@ -348,4 +350,23 @@ test("suggestions: unverified unknowns are ignored, AI is blocked", () => {
     suggest(bot("MaintainBot", "MaintainBot/1.0")),
     /^probably ignore/,
   );
+});
+
+test("right now: only unverified crawlers with a bot word are blocked by rule 1", () => {
+  const bot = (userAgent, verified = false) => ({ name: "x", userAgent, verified, category: "unverified" });
+  // Real user agents from the weekly checks.
+  assert.equal(caughtByRule1(bot("Sogou web spider/4.0(+http://www.sogou.com/docs/help/webmasters.htm#07)")), true);
+  assert.equal(caughtByRule1(bot("BigCrawl/0.1 (public website catalog)")), true);
+  assert.equal(caughtByRule1(bot("bozzy-financeagent/1.0 (agent@bozzy.ai)")), false);
+  assert.equal(caughtByRule1(bot("Mozilla/5.0 (compatible; Dataprovider.com)")), false);
+  // Verified bots pass rule 1 whatever their name.
+  assert.equal(caughtByRule1(bot("SomeBot/1.0", true)), false);
+
+  assert.equal(rightNow(bot("ShopCheckBot/1.0")), "blocked (unverified)");
+  assert.match(rightNow(bot("bozzy-financeagent/1.0 (agent@bozzy.ai)")), /^\*\*allowed\*\* \(no bot word/);
+  assert.equal(rightNow(bot("SomeBot/1.0", true)), "**allowed** (verified)");
+
+  const s = (ua) => suggest({ name: "x", userAgent: ua, verified: false, category: "unverified" });
+  assert.match(s("bozzy-financeagent/1.0 (agent@bozzy.ai)"), /^block — calls itself AI or agent, and rule 1 does not catch it/);
+  assert.match(s("Mozilla/5.0 (compatible; Somefetch/1.0)"), /^your call — rule 1 does not catch it/);
 });

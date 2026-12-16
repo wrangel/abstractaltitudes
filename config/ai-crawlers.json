@@ -83,7 +83,8 @@
     "Dataprovider.com": "sells web data as datasets, also for AI; verified by Cloudflare as a 'search engine' (weekly check 2026-11-30)",
     "KeenableBot": "keenable.ai — AI search; verified by Cloudflare (weekly check 2026-11-30)",
     "AgentTrustBot": "'purpose=AI agent directory' in its own user agent (weekly check 2026-11-30)",
-    "HuaweiCrawler": "Huawei — same call as PetalBot (weekly check 2026-11-30)"
+    "HuaweiCrawler": "Huawei — same call as PetalBot (weekly check 2026-11-30)",
+    "bozzy-financeagent": "'agent@bozzy.ai', finance AI agent; no bot word, so rule 1 misses it (weekly check 2026-12-14)"
   },
   "ignore": {
     "AhrefsBot": "SEO tool, not AI",
@@ -111,6 +112,10 @@
     "domainsbot": "domain data (Pandalytics); stays blocked as unverified (weekly check 2026-12-07)",
     "getdomaindata": "domain data; stays blocked as unverified (weekly check 2026-12-07)",
     "EngagemiiBot": "unknown; stays blocked as unverified (weekly check 2026-12-07)",
-    "webatlabot": "web catalog (webatla.com); stays blocked as unverified (weekly check 2026-12-07)"
+    "webatlabot": "web catalog (webatla.com); stays blocked as unverified (weekly check 2026-12-07)",
+    "Sogou": "Chinese search engine, negligible reach here; requests unverified, and an exception would let anyone named Sogou through; stays blocked as unverified (weekly check 2026-12-14)",
+    "ShopCheckBot": "unknown; stays blocked as unverified (weekly check 2026-12-14)",
+    "GrapescaleBot": "unknown; stays blocked as unverified (weekly check 2026-12-14)",
+    "SBMMBot": "unknown; stays blocked as unverified (weekly check 2026-12-14)"
   }
 }

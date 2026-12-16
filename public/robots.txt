@@ -84,6 +84,7 @@ User-agent: Dataprovider.com
 User-agent: KeenableBot
 User-agent: AgentTrustBot
 User-agent: HuaweiCrawler
+User-agent: bozzy-financeagent
 Disallow: /
 
 # Everyone else, including Googlebot, Bingbot, Applebot, DuckDuckBot,

@@ -155,6 +155,7 @@ export function findUnreviewed(rows, decisions, directory = []) {
  */
 export function suggest(bot) {
   const c = bot.category.toUpperCase();
+  const caught = caughtByRule1(bot);
   if (/SEARCH.ENGINE.CRAWLER/.test(c) && !/AI.(CRAWLER|ASSISTANT|SEARCH)/.test(c)) {
     return "probably allow — search engine; check reach and whether it trains AI";
   }
@@ -162,9 +163,32 @@ export function suggest(bot) {
   if (bot.verified) return "probably block — AI, agent or unknown crawler";
   const named = `${bot.name} ${bot.userAgent ?? ""}`;
   if (/\bAI\b|\.ai\b|agent|LLM|GPT/i.test(named)) {
-    return "probably block — calls itself AI or agent";
+    return caught
+      ? "probably block — calls itself AI or agent"
+      : "block — calls itself AI or agent, and rule 1 does not catch it";
   }
+  if (!caught) return "your call — rule 1 does not catch it, so ignore lets it in";
   return "probably ignore — already blocked as unverified; block only if clearly AI";
+}
+
+/**
+ * Whether rule 1 "Block unverified bots" stops this crawler today. It needs
+ * both: not verified by Cloudflare, and one of BOT_WORDS in the user agent.
+ * Allow-list exceptions do not matter here — an unreviewed crawler has no
+ * decision, so it matches no allow token. Without this check a self-declared
+ * agent such as "bozzy-financeagent" was reported as blocked while it got in.
+ */
+export function caughtByRule1(bot) {
+  if (bot.verified) return false;
+  const ua = (bot.userAgent ?? "").toLowerCase();
+  return BOT_WORDS.some((w) => ua.includes(w));
+}
+
+/** The "Right now" cell of the report. */
+export function rightNow(bot) {
+  if (bot.verified) return "**allowed** (verified)";
+  if (caughtByRule1(bot)) return "blocked (unverified)";
+  return "**allowed** (no bot word — rule 1 misses it)";
 }
 
 /**
@@ -185,7 +209,7 @@ export function mdCell(text) {
 export function renderReport(unreviewed, date, days) {
   const rows = unreviewed.map(
     (b) =>
-      `| **${mdCell(b.name)}** | ${mdCell(b.operator) || "—"} | ${mdCell(b.category)} | ${b.requests} | ${b.verified ? "**allowed** (verified)" : "blocked (unverified)"} | ${suggest(b)} |\n` +
+      `| **${mdCell(b.name)}** | ${mdCell(b.operator) || "—"} | ${mdCell(b.category)} | ${b.requests} | ${rightNow(b)} | ${suggest(b)} |\n` +
       `| | | <sub>\`${mdCell(b.userAgent.slice(0, 160))}\`</sub> | | | |`,
   );
   return `In the last ${days} days, **${unreviewed.length}** crawler(s) visited abstractaltitudes.com without a decision in \`config/ai-crawlers.json\` (checked ${date}).
@@ -194,7 +218,7 @@ export function renderReport(unreviewed, date, days) {
 | --- | --- | --- | ---: | --- | --- |
 ${rows.join("\n")}
 
-**"Right now"** — unverified crawlers are already stopped by the rule *Block unverified bots*; the question for them is only whether one should be **let in** (typically a new search engine). Verified ones get through until decided.
+**"Right now"** — unverified crawlers whose user agent says bot, crawl, spider or scrap are already stopped by the rule *Block unverified bots*; the question for them is only whether one should be **let in** (typically a new search engine). Verified ones, and unverified ones without such a word, get through until decided — only \`block\` (WAF rule 2) stops those.
 
 **For each one:**
 1. Add its token to \`allow\`, \`block\` or \`ignore\` in \`config/ai-crawlers.json\`. The tests then require \`public/robots.txt\` to match.

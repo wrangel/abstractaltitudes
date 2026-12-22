@@ -389,8 +389,13 @@ The uploader walks these folders, generates the sizes the gallery needs, uploads
 4. **Optional:** `pnpm manage keep-books` compares R2 with MongoDB and
    **deletes** R2 folders that have no MongoDB document. To take a photo down,
    delete its document, then run this.
-5. **Photo pages:** `pnpm data:refresh`, commit the snapshot on a branch and
-   merge (see [Where the build gets its data](#where-the-build-gets-its-data)).
+5. **Photo pages:** refresh the snapshot from the live API, commit it on a
+   branch and merge
+   ```bash
+   PRERENDER_API_URL=https://abstractaltitudes.com/api pnpm data:refresh
+   ```
+   (plain `pnpm data:refresh` uses `VITE_API_URL` from `.env`, which points at
+   a local backend) (see [Where the build gets its data](#where-the-build-gets-its-data)).
    The next deploy (Tuesday 04:00, or `_D abstract`) publishes them.
 
 If an image or tile does not show although it is on R2, Bunny has cached an

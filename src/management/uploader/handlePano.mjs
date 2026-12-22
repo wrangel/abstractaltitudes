@@ -207,9 +207,14 @@ export async function handlePano(mediaFolderPath, folderName) {
       await fs.readdir(originalTilesBase, { withFileTypes: true })
     ).filter((d) => d.isDirectory());
 
+    // A Marzipano project with several scenes holds one tile folder per
+    // scene, and nothing says which one is this pano. Stop before anything
+    // reaches MongoDB or R2: on 2026-12-22 a warning here let two panos go
+    // live with a thumbnail and no tiles, both with the first scene's view.
     if (subfolders.length !== 1) {
-      logger.warn(
-        `[${folderName}]: Expected exactly one subfolder in tiles, found ${subfolders.length}. Skipping tiles move.`,
+      throw new Error(
+        `ZIP has ${subfolders.length} scenes (${subfolders.map((d) => d.name).join(", ")}), expected exactly 1. ` +
+          "Export each panorama as its own Marzipano project (reload the Marzipano tool between panoramas).",
       );
     } else {
       const singleTileSubfolder = path.join(
@@ -257,6 +262,10 @@ export async function handlePano(mediaFolderPath, folderName) {
       }
     } catch (err) {
       logger.warn(`[${folderName}]: Could not read data.js: ${err.message}`);
+    }
+    // Without levels the viewer cannot load the tiles at all.
+    if (!extractedProperties?.levels?.length) {
+      throw new Error("No levels found in the ZIP's app-files/data.js; the pano viewer would not load.");
     }
 
     // Cleanup extraction folder

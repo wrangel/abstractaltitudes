@@ -87,13 +87,13 @@ export async function orchestrate() {
             panoExtraProps.initialViewParameters || null;
         }
 
-        // Upload metadata to MongoDB
+        // Files first, then the MongoDB document: the gallery lists an item
+        // as soon as its document exists, and a thumbnail requested before
+        // it is uploaded gets a 404 that Bunny caches (2026-12-22).
+        if (!DRY_RUN) await uploadMedia(newFolderPath, newName);
         if (!DRY_RUN) await uploadMetadata(processed.metadata);
 
         logger.info(`Completed processing for folder: ${mediaDirPath}`);
-
-        // Upload media files to R2
-        if (!DRY_RUN) await uploadMedia(newFolderPath, newName);
 
         // Archive media files
         // TODO Test first -- await convertThenArchive(newFolderPath, newName);

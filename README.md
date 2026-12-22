@@ -346,13 +346,19 @@ your-ingest-folder/                    # INPUT_DIRECTORY
 │   ├── DJI_20260215154930_0022_D.JPG  # Main image → modified/wa_*.webp
 │   ├── PANO_0001.JPG → PANO_0009.JPG  # 9x reference → original/
 │
-├── pano-folder/                       # Panorama → type: "pano", 25 JPGs
-│   ├── DJI_0001.JPG                   # individual aerial shots
-│   ├── DJI_0002.JPG
-│   ├── pano-equirect.jpg              # stitched 360° equirectangular (e.g. from PTGui Pro)
-│   ├── pano-equirect.pts              # stitched 360° equirectangular project file (e.g. from PTGui Pro)
-│   └── project-title.zip              # Marzipano project exported from https://www.marzipano.net/tool/
+├── pano-folder/                       # Panorama → type: "pano"
+│   ├── PANO_0001.JPG → PANO_00nn.JPG  # individual aerial shots → original/
+│   ├── PANO_0001 Panorama.jpg         # stitched 360° equirectangular (PTGui Pro) → thumbnail
+│   ├── PANO_0001 Panorama.pts         # PTGui project file
+│   └── project-title.zip              # Marzipano export (https://www.marzipano.net/tool/), ONE scene
 ```
+
+**Marzipano: one panorama per export.** The Marzipano tool keeps every
+panorama added in the same browser session, so exporting the second pano
+without reloading the page gives a ZIP with *both* scenes. The uploader stops
+on such a ZIP ("ZIP has 2 scenes …") and touches nothing. Reload the tool page
+before each panorama. (On 2026-12-22, before that check existed, two panos went
+live without tiles and had to be deleted and uploaded again.)
 
 Before running pnpm manage handle-media, ensure your INPUT_DIRECTORY contains folders with one of these exact structures:
 
@@ -360,9 +366,35 @@ Before running pnpm manage handle-media, ensure your INPUT_DIRECTORY contains fo
 | ---------- | ---------- | ------------------------------------------ | --------------------------------- |
 | hdr        | 6 files    | 5 JPG + 1 TIFF                             | JPG→original/, TIFF→wa\_\*.webp   |
 | wide_angle | 10 JPGs    | 1 DJI*.JPG + 9 PANO*.JPG                   | 9 PANO→original/, DJI→wa\_\*.webp |
-| pano       | 5+ files   | DJI JPGs + equirectangular + Marzipano ZIP | Pano viewer files                 |
+| pano       | 5+ files   | PANO JPGs + equirectangular + Marzipano ZIP (1 scene) | Pano viewer files    |
 
-The uploader walks these folders, uploads them to R2, writes metadata to MongoDB and generates the multiple sizes required by the gallery.
+The uploader walks these folders, generates the sizes the gallery needs, uploads them to R2 and then writes the metadata to MongoDB (files first, so the gallery never lists an item whose thumbnail is not there yet — Bunny would cache that 404).
+
+### Uploading, step by step
+
+1. **Be on the home IP.** Atlas only accepts the home connection (see
+   [Atlas access list](#atlas-access-list-dynamic-home-ip)). Away from home,
+   turn on Tailscale on the Mac and pick **Exit Node → wrangel** (the NAS);
+   `curl -s https://api.ipify.org` must then print the home IP. Otherwise the
+   run fails with "Could not connect to any servers in your MongoDB Atlas
+   cluster". Set the exit node back to **None** afterwards.
+2. **Dry run, then the real run:**
+   ```bash
+   pnpm manage:dry handle-media
+   pnpm manage handle-media
+   ```
+   Panos ask for a confirmation (`Y`) before they are processed.
+3. **Move the processed folders out of `INPUT_DIRECTORY`.** Archiving is not
+   automated yet, and the next run would process them again.
+4. **Optional:** `pnpm manage keep-books` compares R2 with MongoDB and
+   **deletes** R2 folders that have no MongoDB document. To take a photo down,
+   delete its document, then run this.
+5. **Photo pages:** `pnpm data:refresh`, commit the snapshot on a branch and
+   merge (see [Where the build gets its data](#where-the-build-gets-its-data)).
+   The next deploy (Tuesday 04:00, or `_D abstract`) publishes them.
+
+If an image or tile does not show although it is on R2, Bunny has cached an
+earlier 404: purge the pull zone in the Bunny dashboard.
 
 ## Contributing
 

@@ -137,9 +137,7 @@ const Viewer = ({
       />
 
       <PopupMetadata
-        metadata={item.metadata}
-        latitude={item.latitude}
-        longitude={item.longitude}
+        item={item}
         onClose={handleCloseMetadata}
         isVisible={showMetadata}
       />

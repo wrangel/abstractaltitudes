@@ -69,3 +69,28 @@ test("facet counts ignore the facet's own choice but respect the others", () => 
 test("countries are listed by number of photos", () => {
   assert.deepEqual(countriesOf(items).map((c) => c.key), ["Switzerland", "Iceland"]);
 });
+
+import { photoFacts } from "../src/shared/photoFacts.mjs";
+
+test("photoFacts: place heading, UTC date and time, light, altitude, road", () => {
+  const f = photoFacts({
+    location: "Kiruna", region: "Norrbotten", country: "Sweden",
+    road: "Paksuniemivägen", altitude: 565.4,
+    dateTime: "2026-12-22T10:07:44Z", latitude: 67.85, longitude: 20.2,
+  });
+  assert.equal(f.title, "Kiruna");
+  assert.equal(f.subtitle, "Norrbotten · Sweden");
+  const row = (l) => f.rows.find((r) => r.label === l)?.value;
+  assert.equal(row("Taken"), "22 December 2026");
+  assert.equal(row("Time"), "10:07 UTC");
+  assert.equal(row("Altitude"), "565 m a.s.l.");
+  assert.equal(row("Near"), "Paksuniemivägen");
+  assert.equal(row("Light"), undefined);
+});
+
+test("photoFacts: no duplicate subtitle, missing fields left out", () => {
+  const f = photoFacts({ location: "Monaco", region: "Monaco", country: "Monaco" });
+  assert.equal(f.title, "Monaco");
+  assert.equal(f.subtitle, "");
+  assert.deepEqual(f.rows, []);
+});

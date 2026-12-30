@@ -1,102 +1,271 @@
-/* src/frontend/styles/PopupMetadata.module.css */
+/* src/frontend/styles/PopupMetadata.module.css
+
+   The info panel: a pane of dark glass with the gallery's contour lines
+   faintly etched into it, the place as a light heading, the facts in the
+   filter bar's small caps, and a satellite map with a royal-blue pin. */
 
 .PopupMetadata {
+  --pin-blue: #2f5bea;
+
   position: absolute;
-  top: var(--spacing-medium);
-  left: var(--spacing-medium);
-  background-color: var(--popup-bg-color);
-  color: var(--popup-text-color);
-  padding: var(--popup-padding);
-  border-radius: var(--popup-border-radius);
   z-index: 1600;
-  max-width: var(--max-width-popup);
-  width: auto;
+  width: min(25rem, calc(100vw - 2rem));
   box-sizing: border-box;
-  font-size: 0.9rem;
+  padding: 1.25rem 1.25rem 1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(14, 16, 20, 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.92);
   font-family: var(--font-stack);
-  text-shadow: var(--text-shadow-heavy);
+  font-size: 0.9rem;
+  isolation: isolate;
+  overflow: hidden;
   cursor: grab;
   user-select: none;
-  transition: transform var(--transition-duration) ease;
-  will-change: transform;
+  /* Fade and rise in; the inline style toggles opacity. */
+  transition:
+    opacity 0.35s ease,
+    translate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.PopupMetaactive {
+.PopupMetadata[data-visible="false"] {
+  translate: 0 8px;
+}
+
+.PopupMetadata:active {
   cursor: grabbing;
-  user-select: none;
+}
+
+/* The contour lines, much fainter than on the gallery, fading toward the map. */
+.PopupMetadata::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("../assets/contours.svg") -120px -60px / 700px 700px repeat;
+  opacity: 0.1;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 55%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 55%);
+  pointer-events: none;
 }
 
 .content {
-  text-align: center;
-  padding-top: 14px;
   user-select: text;
 }
 
-/* The metadata is a newline-joined string rendered in a <pre> to keep its line
-   breaks. <pre> carries UA defaults of `font-family: monospace` and a smaller
-   font-size applied to the element itself, which beat the font inherited from
-   .popup — so this block rendered in monospace at 14.4px while the rest of the
-   site was Inter at 16px. Inheriting explicitly restores it.
-   pre-wrap rather than the default pre so an unusually long road name wraps
-   instead of overflowing the popup. */
-.content pre {
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
-  white-space: pre-wrap;
+/* Place */
+
+.place {
+  padding-right: 2.5rem; /* room for the close button */
+  margin-bottom: 1rem;
+}
+
+.placeName {
   margin: 0;
+  font-size: 1.35rem;
+  font-weight: 300;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  text-shadow: none;
+}
+
+.placeSub {
+  margin: 0.3rem 0 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+/* Facts: small-caps labels, values to the right, hairlines between. */
+
+.facts {
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.fact {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.42rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.fact:last-child {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.fact dt {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.62;
+  flex: none;
+}
+
+.fact dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Map */
+
+/* The whole map is a link to Google Maps: the map itself is a still
+   picture, so Google's own buttons in it would otherwise look clickable and
+   do nothing. */
+.map {
+  display: block;
+  position: relative;
+  cursor: pointer;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  aspect-ratio: 16 / 11;
+  max-height: 42vh;
+  width: 100%;
+  background: #0b0d10;
+}
+
+.mapIframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  /* A still picture: panning would move the place away from our pin. */
+  pointer-events: none;
+  filter: saturate(0.85) brightness(0.92);
+  transition: filter var(--transition-duration);
+}
+
+.map:hover .mapIframe,
+.map:focus-visible .mapIframe {
+  filter: saturate(1) brightness(1);
+}
+
+/* Inner vignette so the map sinks into the glass. */
+.map::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+/* The pin's tip (24,46 in its viewBox) sits on the map's centre. */
+.pin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 50px;
+  translate: -50% -76.67%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+}
+
+.pinBody {
+  fill: var(--pin-blue);
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 1.5;
+}
+
+.pinDot {
+  fill: #fff;
+}
+
+.ring {
+  fill: none;
+  stroke: var(--pin-blue);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple 3.2s ease-out infinite;
+  opacity: 0;
+}
+
+.ringLate {
+  animation-delay: 1.6s;
+}
+
+@keyframes ripple {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(4.5);
+    opacity: 0;
+  }
 }
 
 .maplink {
-  display: block;
-  margin-top: var(--spacing-small);
-  color: var(--link-color);
+  display: inline-block;
+  margin-top: 0.75rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: inherit;
+  opacity: 0.6;
   text-decoration: none;
-  font-family: var(--font-stack);
-  text-shadow: var(--text-shadow-heavy);
-  transition: color var(--transition-duration);
+  transition: opacity var(--transition-duration);
 }
 
 .maplink:hover,
-.maplink:focus {
-  text-decoration: underline;
+.maplink:focus-visible {
+  opacity: 1;
 }
 
-.mapIframe {
-  width: 100%;
-  height: 50vh;
-  border: none;
-}
-
-.thumbnailFullViewport {
-  will-change: opacity;
-}
-
-.panoramaImage,
-.mapIframe {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  display: block;
-}
+/* Close */
 
 .closeIcon {
   position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 36px;
-  height: 36px;
-  background: rgba(0, 0, 0, 0.4);
-  border: none;
-  border-radius: 4px;
+  top: 0.9rem;
+  right: 0.9rem;
+  width: 32px;
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.8);
   cursor: pointer;
   z-index: 3;
-  color: white;
-  transition: background-color var(--transition-duration);
+  transition:
+    background-color var(--transition-duration),
+    color var(--transition-duration);
 }
 
-.closeIcon:hover {
-  background-color: var(--fab-hover-color);
+.closeIcon svg {
+  width: 12px;
+  height: 12px;
+}
+
+.closeIcon:hover,
+.closeIcon:focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .PopupMetadata {
+    transition: opacity 0.2s linear;
+  }
+  .PopupMetadata[data-visible="false"] {
+    translate: none;
+  }
+  .ring {
+    animation: none;
+  }
 }

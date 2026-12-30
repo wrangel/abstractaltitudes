@@ -20,9 +20,20 @@ const PortfolioItem = memo(({ item, onItemClick, width, height }) => {
   const imgRef = useRef(null);
   const isTile = Number.isFinite(width) && Number.isFinite(height);
 
+  // While a zoom is in flight, further clicks are ignored.
+  const flyingRef = useRef(false);
+
   const open = useCallback(() => {
-    if (isTile) zoomIntoViewer(imgRef.current);
-    onItemClick(item);
+    if (flyingRef.current) return;
+    const openViewer = () => {
+      flyingRef.current = false;
+      onItemClick(item);
+    };
+    if (isTile) {
+      flyingRef.current = true;
+      if (zoomIntoViewer(imgRef.current, openViewer)) return;
+    }
+    openViewer();
   }, [isTile, item, onItemClick]);
 
   const handleClick = open;

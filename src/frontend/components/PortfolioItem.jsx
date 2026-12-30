@@ -1,25 +1,40 @@
 // src/frontend/components/PortfolioItem.jsx
 
-import { memo, useCallback } from "react";
+import { memo, useCallback, useRef } from "react";
 import PropTypes from "prop-types";
 import styles from "../styles/PortfolioItem.module.css";
 import { describeItem } from "../../shared/describeItem.mjs";
 import { sizedImageUrl, thumbnailSrcSet } from "../../shared/imageUrl.mjs";
+import { placeLine } from "../../shared/photoFacts.mjs";
+import { zoomIntoViewer } from "../utils/zoomIntoViewer";
 
-/** One clickable gallery thumbnail. Renders nothing if the item has no image. */
-const PortfolioItem = memo(({ item, onItemClick }) => {
-  const handleClick = useCallback(() => {
+/**
+ * One clickable gallery thumbnail. Renders nothing if the item has no image.
+ *
+ * With width and height (the justified gallery) it is a fixed-size tile with
+ * a place caption on hover, a gentle reveal while scrolling, and a zoom into
+ * the viewer on click. Without them (the classic masonry) it behaves as
+ * before.
+ */
+const PortfolioItem = memo(({ item, onItemClick, width, height }) => {
+  const imgRef = useRef(null);
+  const isTile = Number.isFinite(width) && Number.isFinite(height);
+
+  const open = useCallback(() => {
+    if (isTile) zoomIntoViewer(imgRef.current);
     onItemClick(item);
-  }, [item, onItemClick]);
+  }, [isTile, item, onItemClick]);
+
+  const handleClick = open;
 
   const handleKeyDown = useCallback(
     (event) => {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
-        onItemClick(item);
+        open();
       }
     },
-    [item, onItemClick]
+    [open]
   );
 
   if (!item || !item.thumbnailUrl) {
@@ -30,10 +45,12 @@ const PortfolioItem = memo(({ item, onItemClick }) => {
   // Both of these used to be the raw Mongo ObjectId — useless to screen
   // readers and to Google Images alike.
   const description = describeItem(item);
+  const caption = isTile ? placeLine(item) : "";
 
   return (
     <div
-      className={styles.portfolioItem}
+      className={`${styles.portfolioItem} ${isTile ? styles.tile : ""}`}
+      style={isTile ? { width: `${width}px`, height: `${height}px` } : undefined}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       role="button"
@@ -55,13 +72,23 @@ const PortfolioItem = memo(({ item, onItemClick }) => {
       />
       <div className={styles.frame}>
         <img
+          ref={imgRef}
           src={sizedImageUrl(item.thumbnailUrl, 480)}
           srcSet={thumbnailSrcSet(item.thumbnailUrl)}
-          sizes="(max-width: 768px) 100vw, (max-width: 900px) 50vw, 33vw"
+          sizes={
+            isTile
+              ? `${Math.ceil(width)}px`
+              : "(max-width: 768px) 100vw, (max-width: 900px) 50vw, 33vw"
+          }
           alt={description}
           loading="lazy"
           decoding="async"
         />
+        {caption && (
+          <span className={styles.caption} aria-hidden="true">
+            {caption}
+          </span>
+        )}
       </div>
     </div>
   );
@@ -78,6 +105,8 @@ PortfolioItem.propTypes = {
     altitude: PropTypes.number,
   }).isRequired,
   onItemClick: PropTypes.func.isRequired,
+  width: PropTypes.number,
+  height: PropTypes.number,
 };
 
 export default PortfolioItem;

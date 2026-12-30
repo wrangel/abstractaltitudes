@@ -71,3 +71,81 @@
     transform: none;
   }
 }
+
+/* ---- Tile mode (justified gallery) ---------------------------------- */
+
+.tile {
+  flex: none;
+  margin-bottom: 0;
+}
+
+.tile .frame {
+  width: 100%;
+  height: 100%;
+}
+
+.tile .frame img {
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Place, country and altitude, only on hover or keyboard focus. */
+.caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 2.2rem 0.9rem 0.7rem;
+  font-size: 0.66rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #fff;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.6), transparent);
+  opacity: 0;
+  translate: 0 4px;
+  transition:
+    opacity var(--transition-duration) ease,
+    translate var(--transition-duration) ease;
+  pointer-events: none;
+}
+
+.tile:hover .caption,
+.tile:focus-visible .caption {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Touch screens have no hover; keep the pictures clean there. */
+@media (hover: none) {
+  .caption {
+    display: none;
+  }
+}
+
+/* Quiet reveal while scrolling: fade in and rise a few pixels as the tile
+   enters the viewport. Scroll-driven, so no JavaScript; browsers without
+   support simply show the tiles. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tile {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

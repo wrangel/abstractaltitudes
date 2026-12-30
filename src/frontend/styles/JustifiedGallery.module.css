@@ -1,0 +1,85 @@
+/* src/frontend/styles/JustifiedGallery.module.css */
+
+.gallery {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 clamp(12px, 3vw, 48px);
+  min-height: 60vh;
+}
+
+.section + .section {
+  margin-top: 4.5rem;
+}
+
+/* Year heading: the title's thin weight, the countries in the filter bar's
+   small caps, a hairline running out to the right like a contour line. */
+.sectionHeader {
+  display: flex;
+  align-items: baseline;
+  gap: 1.1rem;
+  margin: 0 0 1.4rem;
+}
+
+.sectionHeader::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  align-self: center;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0.22),
+    transparent
+  );
+}
+
+.year {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 200;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.countries {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+/* A full-width panorama: a little more air around it, like a spread. */
+.feature {
+  margin: 2.2rem 0 calc(2.2rem + 12px);
+}
+
+@media (max-width: 599px) {
+  .section + .section {
+    margin-top: 3rem;
+  }
+
+  .sectionHeader {
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    margin-bottom: 1rem;
+  }
+
+  .sectionHeader::after {
+    display: none;
+  }
+
+  .year {
+    font-size: 1.3rem;
+  }
+
+  .feature {
+    margin: 12px 0;
+  }
+}

@@ -91,7 +91,7 @@ const Viewer = ({
           No loading picture: a smaller or blurred stand-in that is then
           swapped for the real one read as a jump (and a panorama's
           thumbnail is the unrolled 360° strip, nothing like the view). */}
-      <LoadingOverlay hidden={!isLoading} />
+      <LoadingOverlay hidden={!isLoading} opaque />
 
       {(item.imagePath || item.panoPath || item.dziPath) && (
         <div

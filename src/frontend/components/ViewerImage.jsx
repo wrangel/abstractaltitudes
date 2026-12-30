@@ -53,10 +53,15 @@ const ViewerImage = ({ actualUrl, thumbnailUrl, name, onLoad }) => {
         if (reported || isDestroyed) return;
         reported = true;
         clearTimeout(fallback);
-        osdInstance.current?.removeHandler("tile-drawn", report);
         if (onLoad) onLoad();
       };
-      osdInstance.current.addHandler("tile-drawn", report);
+      // A short grace after the first tile, so the reveal starts on more
+      // than the coarsest level.
+      const onFirstTile = () => {
+        osdInstance.current?.removeHandler("tile-drawn", onFirstTile);
+        setTimeout(report, 250);
+      };
+      osdInstance.current.addHandler("tile-drawn", onFirstTile);
       osdInstance.current.addHandler("open", () => {
         if (!isDestroyed) fallback = setTimeout(report, 1500);
       });

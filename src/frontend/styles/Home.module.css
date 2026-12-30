@@ -134,6 +134,11 @@
   margin-bottom: var(--spacing-medium);
 }
 
+.heroClickable {
+  cursor: pointer;
+}
+
+.heroClickable:hover .textClickable,
 .textClickable:hover {
   opacity: 0.85;
   transform: scale(1.02);

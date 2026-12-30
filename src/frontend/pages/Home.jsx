@@ -173,15 +173,18 @@ const Home = () => {
         </Suspense>
       )}
 
+      {/* The whole picture opens it, not just the title: the background
+          takes no input of its own (pointer-events: none). The title stays
+          the keyboard target. */}
       <section
-        className={`${styles.Home} ${isPortrait ? styles.portraitLayout : ""} ${
-          isVeryShort ? styles.veryShortViewport : ""
-        }`}
+        className={`${styles.Home} ${styles.heroClickable} ${
+          isPortrait ? styles.portraitLayout : ""
+        } ${isVeryShort ? styles.veryShortViewport : ""}`}
+        onClick={openBackgroundViewer}
       >
         <div className={styles.contentOverlay}>
           <div
             className={`${styles.textWrapper} ${styles.textShadow} ${styles.textClickable}`}
-            onClick={openBackgroundViewer}
             role="button"
             tabIndex={0}
             aria-label="Open the photograph in the background"
@@ -207,7 +210,10 @@ const Home = () => {
 
         <div
           className="scroll-indicator"
-          onClick={scrollToGrid}
+          onClick={(e) => {
+            e.stopPropagation(); // the arrow scrolls; it does not open
+            scrollToGrid();
+          }}
           role="button"
           aria-label="Scroll to gallery"
         >

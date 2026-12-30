@@ -51,6 +51,13 @@
   flex-basis: 100%;
 }
 
+/* A forced wrap between two groups (see newLine in FilterBar.jsx). The group
+   after it is no longer adjacent to a group, so it gets no leading dot. */
+.lineBreak {
+  flex-basis: 100%;
+  height: 0;
+}
+
 .group:last-of-type::before {
   display: none;
 }
@@ -160,6 +167,10 @@
   }
 
   .group + .group::before {
+    display: none;
+  }
+
+  .lineBreak {
     display: none;
   }
 

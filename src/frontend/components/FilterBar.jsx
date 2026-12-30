@@ -1,11 +1,12 @@
 // src/frontend/components/FilterBar.jsx
 
-import { memo, useMemo } from "react";
+import { Fragment, memo, useMemo } from "react";
 import PropTypes from "prop-types";
 import styles from "../styles/FilterBar.module.css";
 import {
   SEASONS,
   LIGHT,
+  ALTITUDES,
   TYPES,
   countriesOf,
   facetCounts,
@@ -21,6 +22,9 @@ const FilterBar = memo(({ items, filters, onChange, shown }) => {
     () => [
       { facet: "season", label: "Season", options: SEASONS },
       { facet: "light", label: "Light", options: LIGHT },
+      // newLine: wrap here on wide screens, so lines read Season · Light /
+      // Altitude · Type / Country and no dot strands at a line start.
+      { facet: "altitude", label: "Altitude", options: ALTITUDES, newLine: true },
       { facet: "type", label: "Type", options: TYPES },
       { facet: "country", label: "Country", options: countriesOf(items) },
     ],
@@ -41,8 +45,10 @@ const FilterBar = memo(({ items, filters, onChange, shown }) => {
 
   return (
     <nav className={styles.bar} aria-label="Filter the gallery">
-      {groups.map(({ facet, label, options }) => (
-        <div key={facet} className={styles.group} role="group" aria-label={label}>
+      {groups.map(({ facet, label, options, newLine }) => (
+        <Fragment key={facet}>
+        {newLine && <span className={styles.lineBreak} aria-hidden="true" />}
+        <div className={styles.group} role="group" aria-label={label}>
           {options.map(({ key, label: optionLabel }) => {
             const selected = filters[facet] === key;
             const count = counts[facet][key] ?? 0;
@@ -61,6 +67,7 @@ const FilterBar = memo(({ items, filters, onChange, shown }) => {
             );
           })}
         </div>
+        </Fragment>
       ))}
 
       {/* Always rendered so the line does not jump when it appears. */}

@@ -1,9 +1,11 @@
 // src/frontend/utils/fadeIntoViewer.js
 //
-// Opening a photo or panorama from the gallery: the gallery fades to black,
-// the viewer opens invisibly, and once its picture is drawn it comes up out
+// Opening a photo or panorama from the gallery: the gallery fades to black
+// while the viewer, opened at once but held invisible, already loads its
+// picture; once the screen is black and the picture drawn, it comes up out
 // of the black (Viewer's "entering" state). A spinner appears on the black
-// only if that takes a while.
+// only if that takes a while. Loading during the fade, not after it, saves
+// photos (which need their tiles) a third of a second of black.
 //
 // Tried and dropped (2026-12-30): flying the thumbnail into the viewer (the
 // hand-over always read as a jump), and dimming the gallery only, to dissolve
@@ -78,7 +80,11 @@ function spinner() {
   return el;
 }
 
-export function fadeIntoViewer(onDimmed) {
+/**
+ * @param {() => void} onOpen - opens the viewer; called at once
+ * @param {() => void} [onSettled] - the fade is done (clicks may resume)
+ */
+export function fadeIntoViewer(onOpen, onSettled) {
   if (
     typeof document.body.animate !== "function" ||
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
@@ -103,11 +109,18 @@ export function fadeIntoViewer(onDimmed) {
   backdrop.append(shade, spinner());
   document.body.appendChild(backdrop);
 
+  // Viewer.module.css / FullScreenModal.module.css: while this is set, the
+  // viewer stays invisible and takes no input, however far it has loaded.
+  const root = document.documentElement;
+  root.dataset.viewerHold = "";
+  onOpen();
+
   let done = false;
   const finish = () => {
     if (done) return;
     done = true;
-    onDimmed();
+    delete root.dataset.viewerHold;
+    onSettled?.();
     removeOnceViewerShown(backdrop);
   };
   shade

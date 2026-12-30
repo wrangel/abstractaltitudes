@@ -21,12 +21,15 @@ const PortfolioItem = memo(({ item, onItemClick, width, height }) => {
 
   const open = useCallback(() => {
     if (flyingRef.current) return;
-    const openViewer = () => {
+    const openViewer = () => onItemClick(item);
+    const settled = () => {
       flyingRef.current = false;
-      onItemClick(item);
     };
     flyingRef.current = true;
-    if (!fadeIntoViewer(openViewer)) openViewer();
+    if (!fadeIntoViewer(openViewer, settled)) {
+      openViewer();
+      settled();
+    }
   }, [item, onItemClick]);
 
   const handleClick = open;

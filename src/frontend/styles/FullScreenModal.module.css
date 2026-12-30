@@ -19,7 +19,9 @@
    input either: it would catch the mouse, and the tile under it would lose
    its hover and shrink back before the picture came in. */
 .fullscreenOverlay:has([data-viewer="loading"]),
-.fullscreenOverlay:has([data-viewer="loading"]) * {
+.fullscreenOverlay:has([data-viewer="loading"]) *,
+:global(:root[data-viewer-hold]) .fullscreenOverlay,
+:global(:root[data-viewer-hold]) .fullscreenOverlay * {
   pointer-events: none !important;
 }
 

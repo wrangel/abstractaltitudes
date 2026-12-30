@@ -27,6 +27,17 @@
   pointer-events: none !important;
 }
 
+/* Opened during the gallery's fade to black (utils/fadeIntoViewer.js), so it
+   loads meanwhile; it may only come up once the screen is black. */
+:global(:root[data-viewer-hold]) .viewer {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+:global(:root[data-viewer-hold]) .viewer * {
+  pointer-events: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .viewer {
     transition: none;

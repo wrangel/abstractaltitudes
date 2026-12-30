@@ -8,6 +8,13 @@
 // No Node built-ins here: this is imported by the frontend bundle as well as
 // the prerender scripts.
 
+/**
+ * The photographer, by name. "Abstract Altitudes" is the site; this is the
+ * person behind it, so a search for the name finds the work (structured data,
+ * the visible credit lines and the author meta tag all use it).
+ */
+export const PHOTOGRAPHER = "Matthias Wettstein";
+
 /** Aliased address, so the real mailbox is not published. */
 export const CONTACT_EMAIL = "contact@abstractaltitudes.anonaddy.com";
 

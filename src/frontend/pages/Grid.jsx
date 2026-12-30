@@ -15,6 +15,7 @@ import {
   SUPPORT_URL,
   SUPPORT_LABEL,
   PROJECTS,
+  PHOTOGRAPHER,
 } from "../../shared/links.mjs";
 
 // Lazy because this subtree statically imports OpenSeadragon (~333 KB) and
@@ -131,7 +132,7 @@ function Grid() {
 
             <ul className={styles.creditsList}>
               {[
-                { href: "https://github.com/wrangel", label: "Matthias Wettstein" },
+                { href: "https://github.com/wrangel", label: PHOTOGRAPHER },
                 { href: "https://www.dji.com", label: "DJI" },
                 { href: "https://ptgui.com", label: "PTGui Pro" },
                 { href: "https://www.marzipano.net/", label: "Marzipano" },
@@ -169,7 +170,9 @@ function Grid() {
               ))}
             </ul>
 
-            <p className={styles.copyright}>© 2026 Abstract Altitudes</p>
+            <p className={styles.copyright}>
+              © 2026 {PHOTOGRAPHER} · Abstract Altitudes
+            </p>
           </div>
         </footer>
       </div>

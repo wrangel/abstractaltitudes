@@ -9,6 +9,7 @@ import { describeItem, formatPlace } from "./describeItem.mjs";
 import { escapeHtml } from "./escape.mjs";
 import { sizedImageUrl } from "./imageUrl.mjs";
 import { licenseUrl } from "./licensePage.mjs";
+import { PHOTOGRAPHER } from "./links.mjs";
 
 export { escapeHtml };
 
@@ -138,9 +139,11 @@ function photoJsonLd(item, origin) {
     contentUrl: item.thumbnailUrl,
     thumbnailUrl: item.thumbnailUrl,
     url: photoUrl(item, origin),
-    creditText: "Abstract Altitudes",
-    creator: { "@id": `${origin}/#person` },
-    copyrightNotice: "Abstract Altitudes",
+    creditText: `${PHOTOGRAPHER} / Abstract Altitudes`,
+    // Named inline as well as by @id: the Person node lives in the home
+    // page's JSON-LD, which a crawler on a photo page may not have read.
+    creator: { "@type": "Person", "@id": `${origin}/#person`, name: PHOTOGRAPHER },
+    copyrightNotice: `© ${PHOTOGRAPHER}, Abstract Altitudes`,
     // Both required for Google Images' "Licensable" badge, and reported as
     // missing by Search Console without them. They must point at a real page
     // stating the terms — see src/shared/licensePage.mjs.

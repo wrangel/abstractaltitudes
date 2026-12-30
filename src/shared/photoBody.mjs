@@ -21,6 +21,7 @@ import { describeItem, formatPlace } from "./describeItem.mjs";
 import { sizedImageUrl, thumbnailSrcSet } from "./imageUrl.mjs";
 import { photoTitle, photoDescription, photoPath } from "./photoMeta.mjs";
 import { slugify } from "./slug.mjs";
+import { PHOTOGRAPHER } from "./links.mjs";
 
 const e = escapeHtml;
 
@@ -125,7 +126,7 @@ export function buildPhotoBody(item, { places = [], previous, next } = {}) {
 <figcaption style="margin-top:.5rem">${e(photoDescription(item))}</figcaption>
 </figure>
 <dl style="display:grid;grid-template-columns:max-content 1fr;gap:.25rem 1rem;margin:1.25rem 0">${facts}</dl>
-<p>The full-resolution, zoomable ${item?.viewer === "pano" ? "panorama" : "image"} opens on this page with JavaScript enabled. © Abstract Altitudes — see <a href="/license/">licensing</a> for use and prints.</p>
+<p>The full-resolution, zoomable ${item?.viewer === "pano" ? "panorama" : "image"} opens on this page with JavaScript enabled. © ${escapeHtml(PHOTOGRAPHER)} · Abstract Altitudes — see <a href="/license/">licensing</a> for use and prints.</p>
 ${pager ? `<nav aria-label="More photos" style="margin-top:1rem">${pager}</nav>` : ""}
 </main>`;
 }

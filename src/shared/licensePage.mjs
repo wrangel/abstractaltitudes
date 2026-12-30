@@ -18,6 +18,7 @@ import {
   mailtoUrl,
   SUPPORT_URL,
   SUPPORT_LABEL,
+  PHOTOGRAPHER,
 } from "./links.mjs";
 
 export { CONTACT_EMAIL };
@@ -47,7 +48,7 @@ export function buildLicensePage(origin) {
       jsonLd: breadcrumbJsonLd(trail, origin),
       body: `${breadcrumbHtml(trail)}
       <h1>Image licensing</h1>
-      <p class="lede">Every photograph and 360° panorama on this site is an original work, created and owned by Abstract Altitudes.</p>
+      <p class="lede">Every photograph and 360° panorama on this site is an original work, created and owned by ${PHOTOGRAPHER} (Abstract Altitudes).</p>
 
       <h2>Copyright</h2>
       <p>All images are protected by copyright. They may not be copied, reproduced, republished, redistributed, modified, or used to train machine-learning models without prior written permission.</p>
@@ -61,7 +62,7 @@ export function buildLicensePage(origin) {
       <p>If a photograph simply gave you something — a place you recognised, or one you now want to see — you can <a href="${SUPPORT_URL}" target="_blank" rel="noopener noreferrer">${SUPPORT_LABEL}</a>. It buys no usage rights and implies no licence; it is a thank-you, and it is read as one.</p>
 
       <h2>Attribution</h2>
-      <p>Where a licence is granted, please credit <strong>Abstract Altitudes</strong> and, where the medium allows, link back to <a href="/">abstractaltitudes.com</a>.</p>
+      <p>Where a licence is granted, please credit <strong>${PHOTOGRAPHER} / Abstract Altitudes</strong> and, where the medium allows, link back to <a href="/">abstractaltitudes.com</a>.</p>
 
       <p class="lede">This page describes the terms in plain language; it is not a contract. The specific licence agreed in writing for a given image takes precedence.</p>`,
     }),

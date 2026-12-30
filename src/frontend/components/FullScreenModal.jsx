@@ -11,6 +11,20 @@ const FullScreenModal = memo(({ isOpen, onClose, children }) => {
   const modalRef = useRef(null);
   const triggerRef = useRef(null);
 
+  // Lock the page behind the viewer. The gallery underneath stays scrollable
+  // otherwise, and with macOS "Show scroll bars: Always" (or a mouse attached)
+  // its scrollbar track shows as a narrow strip at the right edge of the
+  // fullscreen viewer. body's overflow propagates to the viewport, so this
+  // hides that scrollbar and keeps the gallery's scroll position.
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [isOpen]);
+
   useEffect(() => {
     if (isOpen) {
       triggerRef.current = document.activeElement;

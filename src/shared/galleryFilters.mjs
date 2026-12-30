@@ -86,10 +86,29 @@ export const TYPES = [
 export const typeOf = (item) => item?.viewer ?? null;
 export const countryOf = (item) => item?.country || null;
 
+/**
+ * Altitude above sea level (where the drone was), in bands chosen so each
+ * holds a fair share of the collection: lowlands and lakes, hills and the
+ * Prealps, the Alps, high alpine. Upper bounds are exclusive.
+ */
+export const ALTITUDES = [
+  { key: "low", label: "Below 500 m", below: 500 },
+  { key: "hills", label: "500–1000 m", below: 1000 },
+  { key: "alpine", label: "1000–2000 m", below: 2000 },
+  { key: "high", label: "Above 2000 m", below: Infinity },
+];
+
+export function altitudeOf(item) {
+  const m = item?.altitude;
+  if (!Number.isFinite(m)) return null;
+  return ALTITUDES.find((band) => m < band.below).key;
+}
+
 /** Facet name → how to read it from an item. */
 export const FACETS = {
   season: seasonOf,
   light: lightOf,
+  altitude: altitudeOf,
   type: typeOf,
   country: countryOf,
 };

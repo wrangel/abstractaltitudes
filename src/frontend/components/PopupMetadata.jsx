@@ -3,17 +3,18 @@
 import { useState, useEffect, useRef } from "react";
 import PropTypes from "prop-types";
 import styles from "../styles/PopupMetadata.module.css";
+import { photoFacts } from "../../shared/photoFacts.mjs";
 
-const PopupMetadata = ({
-  metadata,
-  latitude,
-  longitude,
-  onClose,
-  isVisible,
-}) => {
+/**
+ * Info panel for the open photo: the place as a heading, a few facts in the
+ * filter bar's quiet small-caps style, and a satellite map with our own pin.
+ * Draggable; the map becomes a plain link on short screens.
+ */
+const PopupMetadata = ({ item, onClose, isVisible }) => {
+  const { latitude, longitude } = item;
   const zoomLevel = 13;
   const [isBelowThreshold, setIsBelowThreshold] = useState(false);
-  const [popupPosition, setPopupPosition] = useState({ x: 0, y: 0 });
+  const [popupPosition, setPopupPosition] = useState({ x: 16, y: 16 });
   const popupRef = useRef(null);
   const triggerRef = useRef(null);
 
@@ -107,10 +108,16 @@ const PopupMetadata = ({
     pointerEvents: isVisible ? "auto" : "none",
   };
 
-  const googleMapsUrl = `https://www.google.com/maps/embed/v1/place?key=${
+  // "view" mode draws no marker of its own; our pin sits on the exact centre.
+  // The map is a still picture (no pointer events), otherwise panning it
+  // would leave the pin pointing at the wrong spot — the link below opens
+  // the real thing.
+  const googleMapsUrl = `https://www.google.com/maps/embed/v1/view?key=${
     import.meta.env.VITE_GOOGLE_MAPS_API_KEY
-  }&q=${latitude},${longitude}&zoom=${zoomLevel}&maptype=satellite`;
-  const googleMapsLink = `https://www.google.com/maps?q=${latitude},${longitude}&zoom=${zoomLevel}&maptype=satellite`;
+  }&center=${latitude},${longitude}&zoom=${zoomLevel}&maptype=satellite`;
+  const googleMapsLink = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
+
+  const facts = photoFacts(item);
 
   return (
     <div
@@ -119,15 +126,16 @@ const PopupMetadata = ({
       style={style}
       onMouseDown={handleDragStart}
       onTouchStart={handleDragStart}
+      data-visible={isVisible}
       role="dialog"
       aria-modal="true"
       tabIndex={-1}
-      aria-label="Metadata popup"
+      aria-label="About this photo"
     >
       <button
         className={styles.closeIcon}
         onClick={onClose}
-        aria-label="Close metadata popup"
+        aria-label="Close photo info"
         type="button"
       >
         <svg
@@ -143,38 +151,80 @@ const PopupMetadata = ({
       </button>
 
       <div className={styles.content}>
-        <pre>{metadata}</pre>
+        <header className={styles.place}>
+          <h3 className={styles.placeName}>{facts.title}</h3>
+          {facts.subtitle && (
+            <p className={styles.placeSub}>{facts.subtitle}</p>
+          )}
+        </header>
 
-        {isVisible &&
-          (isBelowThreshold ? (
-            <a
-              href={googleMapsLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.maplink}
-            >
-              View on map
-            </a>
-          ) : (
+        <dl className={styles.facts}>
+          {facts.rows.map(({ label, value }) => (
+            <div key={label} className={styles.fact}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        {isVisible && !isBelowThreshold && (
+          <a
+            className={styles.map}
+            href={googleMapsLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Open ${facts.title} in Google Maps`}
+          >
             <iframe
               className={styles.mapIframe}
-              width="100%"
-              style={{ height: "50vh" }}
               src={googleMapsUrl}
-              title={`Map location at latitude ${latitude} and longitude ${longitude}`}
-              allowFullScreen
+              title={`Satellite map around ${facts.title}`}
               loading="lazy"
+              tabIndex={-1}
             />
-          ))}
+            {/* Royal-blue pin with two slow rings, like contour lines
+                drawn around the spot. */}
+            <svg
+              className={styles.pin}
+              viewBox="0 0 48 60"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <circle className={styles.ring} cx="24" cy="46" r="6" />
+              <circle className={`${styles.ring} ${styles.ringLate}`} cx="24" cy="46" r="6" />
+              <path
+                className={styles.pinBody}
+                d="M24 4c-9.4 0-17 7.4-17 16.6C7 33 24 46 24 46s17-13 17-25.4C41 11.4 33.4 4 24 4z"
+              />
+              <circle className={styles.pinDot} cx="24" cy="20.5" r="5.5" />
+            </svg>
+          </a>
+        )}
+
+        <a
+          href={googleMapsLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.maplink}
+        >
+          Open in Google Maps ↗
+        </a>
       </div>
     </div>
   );
 };
 
 PopupMetadata.propTypes = {
-  metadata: PropTypes.string.isRequired,
-  latitude: PropTypes.number.isRequired,
-  longitude: PropTypes.number.isRequired,
+  item: PropTypes.shape({
+    latitude: PropTypes.number.isRequired,
+    longitude: PropTypes.number.isRequired,
+    dateTime: PropTypes.string,
+    altitude: PropTypes.number,
+    location: PropTypes.string,
+    region: PropTypes.string,
+    country: PropTypes.string,
+    road: PropTypes.string,
+  }).isRequired,
   onClose: PropTypes.func.isRequired,
   isVisible: PropTypes.bool.isRequired,
 };

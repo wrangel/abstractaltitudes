@@ -6,6 +6,8 @@ import styles from "../styles/ViewerImage.module.css";
  * ViewerImage Component
  * Handles high-resolution Deep Zoom Images (DZI) using OpenSeadragon.
  */
+const OPEN_CAP_MS = 600;
+
 const ViewerImage = ({ actualUrl, thumbnailUrl, name, onLoad }) => {
   const [hasError, setHasError] = useState(false);
 
@@ -43,10 +45,11 @@ const ViewerImage = ({ actualUrl, thumbnailUrl, name, onLoad }) => {
         blendTime: 0.4,
       });
 
-      // Report loaded once the first tiles are on screen, so the loading
-      // overlay fades onto a picture rather than onto black. Waiting for every
-      // tile (fully loaded) made the photo take far too long to appear; the
-      // sharper tiles now blend in softly instead (blendTime above).
+      // Report loaded once the visible view is completely drawn, as panoramas
+      // do, so the photo comes up whole instead of sharpening while it fades
+      // in. Capped: after OPEN_CAP_MS it comes up anyway, and the remaining
+      // sharper tiles blend in softly (blendTime above). Uncapped, a big
+      // photo kept the screen black far too long.
       let reported = false;
       let fallback = null;
       const report = () => {
@@ -55,15 +58,14 @@ const ViewerImage = ({ actualUrl, thumbnailUrl, name, onLoad }) => {
         clearTimeout(fallback);
         if (onLoad) onLoad();
       };
-      // A short grace after the first tile, so the reveal starts on more
-      // than the coarsest level.
-      const onFirstTile = () => {
-        osdInstance.current?.removeHandler("tile-drawn", onFirstTile);
-        setTimeout(report, 250);
-      };
-      osdInstance.current.addHandler("tile-drawn", onFirstTile);
       osdInstance.current.addHandler("open", () => {
-        if (!isDestroyed) fallback = setTimeout(report, 1500);
+        if (isDestroyed) return;
+        const tiled = osdInstance.current?.world.getItemAt(0);
+        if (!tiled || tiled.getFullyLoaded?.()) return report();
+        tiled.addHandler("fully-loaded-change", (event) => {
+          if (event.fullyLoaded) report();
+        });
+        fallback = setTimeout(report, OPEN_CAP_MS);
       });
 
       osdInstance.current.addHandler("open-failed", (error) => {

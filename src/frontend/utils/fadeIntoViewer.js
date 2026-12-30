@@ -1,22 +1,39 @@
 // src/frontend/utils/fadeIntoViewer.js
 //
-// Opening a photo or panorama from the gallery: the gallery dims, the viewer
-// opens invisibly, and once its picture is drawn it dissolves in over the
-// dimmed gallery (Viewer's "entering" state). A spinner appears on the dimmed
-// gallery only if that takes a while.
+// Opening a photo or panorama from the gallery: the gallery fades to black,
+// the viewer opens invisibly, and once its picture is drawn it comes up out
+// of the black (Viewer's "entering" state). A spinner appears on the black
+// only if that takes a while.
 //
 // Tried and dropped (2026-12-30): flying the thumbnail into the viewer (the
-// hand-over always read as a jump), and fading to full black first (the
-// bright → black → bright dip read as a flash).
+// hand-over always read as a jump), and dimming the gallery only, to dissolve
+// the picture over it (one then watched the gallery while the picture
+// loaded).
 //
 // Returns false where it does nothing (reduced motion, no Web Animations),
 // so the caller opens the viewer directly.
 
-const DIM_MS = 250;
-const DIM_OPACITY = 0.5;
+const DIM_MS = 320;
+const DIM_OPACITY = 1;
 const VIEWER_DISSOLVE_MS = 700; // Viewer.module.css
 const SPINNER_DELAY_MS = 900;
 const GIVE_UP_MS = 10000;
+
+const prefetched = new Set();
+
+/**
+ * Fetches a photo's tile index (.dzi, a few hundred bytes) into the browser
+ * cache when the pointer reaches its tile, so the viewer can start on the
+ * tiles right away after the click. Panoramas need nothing: they open fast.
+ */
+export function prefetchForViewer(item) {
+  const url = item?.viewer === "pano" ? null : item?.imagePath;
+  if (!url || !url.endsWith(".dzi") || prefetched.has(url)) return;
+  prefetched.add(url);
+  fetch(url, { mode: "cors", credentials: "omit" }).catch(() => {
+    prefetched.delete(url);
+  });
+}
 
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 
@@ -96,7 +113,7 @@ export function fadeIntoViewer(onDimmed) {
   shade
     .animate([{ opacity: 0 }, { opacity: DIM_OPACITY }], {
       duration: DIM_MS,
-      easing: "ease-out",
+      easing: "ease-in",
     })
     .finished.catch(() => {})
     .finally(finish);

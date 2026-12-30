@@ -6,7 +6,7 @@ import styles from "../styles/PortfolioItem.module.css";
 import { describeItem } from "../../shared/describeItem.mjs";
 import { sizedImageUrl, thumbnailSrcSet } from "../../shared/imageUrl.mjs";
 import { placeLine } from "../../shared/photoFacts.mjs";
-import { fadeIntoViewer } from "../utils/fadeIntoViewer";
+import { fadeIntoViewer, prefetchForViewer } from "../utils/fadeIntoViewer";
 
 /**
  * One clickable gallery tile at a fixed size (set by the justified rows),
@@ -30,6 +30,7 @@ const PortfolioItem = memo(({ item, onItemClick, width, height }) => {
   }, [item, onItemClick]);
 
   const handleClick = open;
+  const prefetch = useCallback(() => prefetchForViewer(item), [item]);
 
   const handleKeyDown = useCallback(
     (event) => {
@@ -56,6 +57,8 @@ const PortfolioItem = memo(({ item, onItemClick, width, height }) => {
       className={styles.portfolioItem}
       style={{ width: `${width}px`, height: `${height}px` }}
       onClick={handleClick}
+      onPointerEnter={prefetch}
+      onFocus={prefetch}
       onKeyDown={handleKeyDown}
       role="button"
       tabIndex={0}

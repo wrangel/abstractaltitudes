@@ -6,8 +6,9 @@ import styles from "../styles/ViewerImage.module.css";
  * ViewerImage Component
  * Handles high-resolution Deep Zoom Images (DZI) using OpenSeadragon.
  */
+const OPEN_CAP_MS = 600;
+
 const ViewerImage = ({ actualUrl, thumbnailUrl, name, onLoad }) => {
-  const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
 
   const viewerRef = useRef(null);
@@ -40,20 +41,37 @@ const ViewerImage = ({ actualUrl, thumbnailUrl, name, onLoad }) => {
         drawer: "canvas",
         // Optimization for mobile memory
         maxImageCacheCount: 50,
+        // Sharper tiles fade in over the coarse ones instead of popping.
+        blendTime: 0.4,
       });
 
+      // Report loaded once the visible view is completely drawn, as panoramas
+      // do, so the photo comes up whole instead of sharpening while it fades
+      // in. Capped: after OPEN_CAP_MS it comes up anyway, and the remaining
+      // sharper tiles blend in softly (blendTime above). Uncapped, a big
+      // photo kept the screen black far too long.
+      let reported = false;
+      let fallback = null;
+      const report = () => {
+        if (reported || isDestroyed) return;
+        reported = true;
+        clearTimeout(fallback);
+        if (onLoad) onLoad();
+      };
       osdInstance.current.addHandler("open", () => {
-        if (!isDestroyed) {
-          setIsLoading(false);
-          if (onLoad) onLoad();
-        }
+        if (isDestroyed) return;
+        const tiled = osdInstance.current?.world.getItemAt(0);
+        if (!tiled || tiled.getFullyLoaded?.()) return report();
+        tiled.addHandler("fully-loaded-change", (event) => {
+          if (event.fullyLoaded) report();
+        });
+        fallback = setTimeout(report, OPEN_CAP_MS);
       });
 
       osdInstance.current.addHandler("open-failed", (error) => {
         if (!isDestroyed) {
           console.error("❌ OpenSeadragon failed:", error);
           setHasError(true);
-          setIsLoading(false);
         }
       });
     };
@@ -127,22 +145,6 @@ const ViewerImage = ({ actualUrl, thumbnailUrl, name, onLoad }) => {
         overflow: "hidden",
       }}
     >
-      {isLoading && (
-        <img
-          src={thumbnailUrl}
-          alt="Loading"
-          style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            objectFit: "contain",
-            zIndex: 1040,
-            filter: "blur(12px)",
-            opacity: 0.7,
-          }}
-        />
-      )}
       <div
         ref={viewerRef}
         style={{ width: "100%", height: "100%", zIndex: 1050 }}

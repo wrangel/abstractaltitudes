@@ -9,7 +9,7 @@
  * @returns {{ title: string, subtitle: string, rows: {label: string, value: string}[] }}
  */
 export function photoFacts(item = {}) {
-  const { location, region, country, road, altitude, dateTime } = item;
+  const { location, region, country, altitude, dateTime } = item;
 
   const title = location || region || country || "Somewhere";
   const subtitle = [region, country]
@@ -42,7 +42,20 @@ export function photoFacts(item = {}) {
   if (Number.isFinite(altitude)) {
     rows.push({ label: "Altitude", value: `${Math.round(altitude)} m a.s.l.` });
   }
-  if (road) rows.push({ label: "Near", value: road });
 
   return { title, subtitle, rows };
+}
+
+/**
+ * One quiet line naming a photo: "Unteriberg · Switzerland · 2281 m"
+ * (altitude above sea level). Used under the home title and on gallery hover.
+ */
+export function placeLine(item = {}) {
+  return [
+    item.location || item.region,
+    item.country,
+    Number.isFinite(item.altitude) ? `${Math.round(item.altitude)} m` : null,
+  ]
+    .filter((part, i, all) => part && all.indexOf(part) === i)
+    .join(" · ");
 }

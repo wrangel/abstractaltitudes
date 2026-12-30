@@ -1,7 +1,7 @@
 // src/frontend/pages/Grid.jsx
 
 import React, { useCallback, useMemo, useState, lazy, Suspense } from "react";
-import PortfolioGrid from "../components/PortfolioGrid";
+import JustifiedGallery from "../components/JustifiedGallery";
 import FilterBar from "../components/FilterBar";
 import { filterItems } from "../../shared/galleryFilters.mjs";
 import { useItems } from "../hooks/useItems";
@@ -24,7 +24,20 @@ import {
 // photo. Safe to defer: PopupViewer is only rendered once an item is
 // selected, and stays mounted afterwards — the lazy wrapper resolves once,
 // so the WebGL context preservation below is unaffected.
-const PopupViewer = lazy(() => import("../components/PopupViewer"));
+const loadPopupViewer = () => import("../components/PopupViewer");
+const PopupViewer = lazy(loadPopupViewer);
+
+// Fetch the viewer's code as soon as the pointer is over the gallery (or a
+// tile gets keyboard focus), usually well before the click, so opening does
+// not wait for it. Visitors who never go near a picture still never load it.
+let viewerPreloaded = false;
+const preloadViewer = () => {
+  if (viewerPreloaded) return;
+  viewerPreloaded = true;
+  loadPopupViewer().catch(() => {
+    viewerPreloaded = false; // try again next time
+  });
+};
 
 function Grid() {
   const { items, isLoading, error, refetch } = useItems();
@@ -88,13 +101,12 @@ function Grid() {
               onChange={setFilters}
               shown={visibleItems.length}
             />
-            {/* Masonic caches cell positions per item index; remount on a
-                filter change instead of letting it reuse stale positions. */}
-            <PortfolioGrid
-              key={JSON.stringify(filters)}
-              items={visibleItems}
-              onItemClick={onItemClick}
-            />
+            <div onPointerOver={preloadViewer} onFocus={preloadViewer}>
+              <JustifiedGallery
+                items={visibleItems}
+                onItemClick={onItemClick}
+              />
+            </div>
           </ErrorBoundary>
         ) : (
           <p>No items to display.</p>
@@ -172,7 +184,10 @@ function Grid() {
       {/* Always mounted once an item has been selected — never conditionally
           removed so ViewerPanorama keeps its WebGL context alive. */}
       {viewerItem && (
-        <Suspense fallback={<LoadingOverlay />}>
+        // No fallback: the gallery is already dimmed (fadeIntoViewer), with
+        // its own spinner if it takes a while; a loading screen here flashed
+        // up for a moment on the first opening.
+        <Suspense fallback={null}>
           <PopupViewer
             item={viewerItem}
             isOpen={isModalOpen}

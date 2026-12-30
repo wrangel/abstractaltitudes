@@ -5,6 +5,7 @@ import styles from "../styles/Home.module.css";
 import { hasWebGL } from "../utils/webglSupport";
 import { sizedImageUrl, thumbnailSrcSet } from "../../shared/imageUrl.mjs";
 import { PHOTOGRAPHER } from "../../shared/links.mjs";
+import { placeLine } from "../../shared/photoFacts.mjs";
 
 const ViewerPanorama = lazy(() => import("../components/ViewerPanorama"));
 // See the note in Grid.jsx: keeps OpenSeadragon out of the initial download.
@@ -116,17 +117,7 @@ const Home = () => {
   // "Where is that?" for the picture behind the title: place, country and
   // altitude above sea level, quietly at the bottom.
   const backgroundItem = showBackgroundPano ? backgroundPano : backgroundImage;
-  const backgroundCaption = backgroundItem
-    ? [
-        backgroundItem.location || backgroundItem.region,
-        backgroundItem.country,
-        Number.isFinite(backgroundItem.altitude)
-          ? `${Math.round(backgroundItem.altitude)} m`
-          : null,
-      ]
-        .filter((part, i, all) => part && all.indexOf(part) === i)
-        .join(" · ")
-    : "";
+  const backgroundCaption = backgroundItem ? placeLine(backgroundItem) : "";
 
   // No <title>/<meta> here on purpose: this is the only page, so index.html
   // is the single source of truth. Per-photo pages should render <title> and
@@ -182,15 +173,18 @@ const Home = () => {
         </Suspense>
       )}
 
+      {/* The whole picture opens it, not just the title: the background
+          takes no input of its own (pointer-events: none). The title stays
+          the keyboard target. */}
       <section
-        className={`${styles.Home} ${isPortrait ? styles.portraitLayout : ""} ${
-          isVeryShort ? styles.veryShortViewport : ""
-        }`}
+        className={`${styles.Home} ${styles.heroClickable} ${
+          isPortrait ? styles.portraitLayout : ""
+        } ${isVeryShort ? styles.veryShortViewport : ""}`}
+        onClick={openBackgroundViewer}
       >
         <div className={styles.contentOverlay}>
           <div
             className={`${styles.textWrapper} ${styles.textShadow} ${styles.textClickable}`}
-            onClick={openBackgroundViewer}
             role="button"
             tabIndex={0}
             aria-label="Open the photograph in the background"
@@ -216,7 +210,10 @@ const Home = () => {
 
         <div
           className="scroll-indicator"
-          onClick={scrollToGrid}
+          onClick={(e) => {
+            e.stopPropagation(); // the arrow scrolls; it does not open
+            scrollToGrid();
+          }}
           role="button"
           aria-label="Scroll to gallery"
         >

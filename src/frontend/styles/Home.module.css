@@ -54,9 +54,10 @@
   pointer-events: none;
 }
 
-/* No box: the title sits on the panorama itself, with a soft, feathered
-   shade behind it (like the calm zone behind the filter bar) so it stays
-   legible on bright skies and snow. */
+/* No box: the title sits on the panorama itself. Behind it a soft band of
+   shade, the full width of the screen and feathered top and bottom, keeps it
+   legible on bright skies and snow. (A round shade read as a stain: its
+   edge could be seen.) */
 .contentOverlay {
   padding: 2rem 3rem;
   display: flex;
@@ -70,13 +71,20 @@
 .contentOverlay::before {
   content: "";
   position: absolute;
-  inset: -3rem -5rem;
+  top: -8rem;
+  bottom: -8rem;
+  left: 50%;
+  width: 100vw;
+  translate: -50% 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(
-    closest-side,
-    rgba(0, 0, 0, 0.58) 0%,
-    rgba(0, 0, 0, 0.4) 55%,
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.24) 18%,
+    rgba(0, 0, 0, 0.48) 38%,
+    rgba(0, 0, 0, 0.48) 62%,
+    rgba(0, 0, 0, 0.24) 82%,
     transparent 100%
   );
 }
@@ -107,12 +115,7 @@
   opacity: 0.75;
   text-shadow: var(--text-shadow-heavy);
   pointer-events: none;
-  padding: 0.9rem 2.5rem;
-  background: radial-gradient(
-    closest-side,
-    rgba(0, 0, 0, 0.5),
-    transparent
-  );
+  /* No shade of its own: it sits in the dark bottom gradient already. */
 }
 
 .textWrapper {
@@ -134,6 +137,11 @@
   margin-bottom: var(--spacing-medium);
 }
 
+.heroClickable {
+  cursor: pointer;
+}
+
+.heroClickable:hover .textClickable,
 .textClickable:hover {
   opacity: 0.85;
   transform: scale(1.02);

@@ -223,7 +223,6 @@ PopupMetadata.propTypes = {
     location: PropTypes.string,
     region: PropTypes.string,
     country: PropTypes.string,
-    road: PropTypes.string,
   }).isRequired,
   onClose: PropTypes.func.isRequired,
   isVisible: PropTypes.bool.isRequired,

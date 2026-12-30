@@ -25,7 +25,6 @@
     "express-static-gzip": "^3.0.2",
     "helmet": "^9.0.0",
     "marzipano": "^0.10.2",
-    "masonic": "^4.1.0",
     "mongoose": "^9.9.5",
     "node-cache": "^5.1.2",
     "openseadragon": "^6.1.0",

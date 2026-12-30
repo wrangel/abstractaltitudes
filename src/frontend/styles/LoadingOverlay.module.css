@@ -11,6 +11,22 @@
   justify-content: center;
   align-items: center;
   z-index: 1050; /* Ensure it appears above other content */
+  transition: opacity 0.25s ease;
+}
+
+.opaque {
+  background-color: #000;
+}
+
+/* Loading done: the picture comes up slowly out of the black, like a
+   projector warming up, rather than switching on. */
+.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0s linear 0.8s;
 }
 
 .thumbnail {
@@ -26,7 +42,26 @@
   border: var(--spinner-border) solid var(--spinner-color); /* Use variable */
   border-radius: 50%;
   border-top: var(--spinner-border) solid var(--spinner-border-top); /* Use variable */
-  animation: spin 1s linear infinite;
+  /* Shown only if loading takes a while: a spinner that flashes up for a
+     split second is more irritating than none. */
+  animation:
+    spin 1s linear infinite,
+    spinnerIn 0.3s ease 0.9s both;
+}
+
+/* Loaded before the delay ran out: no spinner at all, not one that rises
+   while the picture comes up. */
+.hidden .spinner {
+  display: none;
+}
+
+@keyframes spinnerIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* Optional Accessibility Improvement */

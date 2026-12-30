@@ -116,16 +116,3 @@
     left: var(--spacing-small);
   }
 }
-
-/* Optional guide line */
-.fabContainer::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  right: var(--control-right);
-  width: 1px;
-  background: rgba(255, 255, 255, 0.08);
-  pointer-events: none;
-  z-index: 900;
-}

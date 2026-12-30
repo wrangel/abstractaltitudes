@@ -1,46 +1,73 @@
 /* src/frontend/styles/PortfolioItem.module.css */
 
+/* Outer tile: positions the glow and lifts on hover. Deliberately not
+   overflow:hidden — the glow has to spill into the gap. */
 .portfolioItem {
-  margin-bottom: var(--gutter-size); /* Use variable for margin */
-  overflow: hidden;
+  margin-bottom: var(--gutter-size);
   cursor: pointer;
-  position: relative; /* Ensure positioning for pseudo-elements */
-  display: flex;
-  justify-content: center; /* Center items horizontally */
-  align-items: center; /* Center items vertically */
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Optional: Add a subtle shadow */
-  transition: transform var(--transition-duration) ease,
-    box-shadow var(--transition-duration) ease; /* Use variable for transitions */
+  position: relative;
+  transition: transform var(--transition-duration) ease;
 }
 
-.portfolioItem img {
+/* The photo itself, clipped so the hover zoom stays inside its edges. */
+.frame {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 3px;
+}
+
+.frame img {
   width: 100%;
   height: auto;
   display: block;
-  transition: transform var(--transition-duration) ease; /* Use variable for transition duration */
+  transition: transform calc(var(--transition-duration) * 2) ease;
+}
+
+/* Ambient glow: a tiny copy of the thumbnail, stretched under the photo and
+   blurred, so each tile lights the gap around it in its own colours. */
+.glow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
+  filter: blur(26px) saturate(1.6);
+  opacity: 0.55;
+  transform: scale(1.03);
+  transition: opacity var(--transition-duration) ease;
 }
 
 .portfolioItem:hover {
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); /* Increase shadow on hover */
-  transform: translateY(-5px); /* Slightly lift the item on hover */
+  transform: translateY(-4px);
 }
 
-.portfolioItem:hover img {
-  transform: scale(1.08); /* Scale image on hover */
+.portfolioItem:hover .frame img {
+  transform: scale(1.06);
 }
 
-.portfolioItem:before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.05); /* Optional: Add a subtle overlay */
-  opacity: 0;
-  transition: opacity var(--transition-duration) ease; /* Use variable for transition duration */
+.portfolioItem:hover .glow {
+  opacity: 0.85;
 }
 
-.portfolioItem:hover:before {
-  opacity: 1; /* Show the overlay on hover */
+.portfolioItem:focus-visible {
+  outline: 1px dotted var(--text-color);
+  outline-offset: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolioItem,
+  .frame img {
+    transition: none;
+  }
+
+  .portfolioItem:hover {
+    transform: none;
+  }
+
+  .portfolioItem:hover .frame img {
+    transform: none;
+  }
 }

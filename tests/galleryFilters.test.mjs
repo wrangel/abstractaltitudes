@@ -72,7 +72,7 @@ test("countries are listed by number of photos", () => {
 
 import { photoFacts } from "../src/shared/photoFacts.mjs";
 
-test("photoFacts: place heading, UTC date and time, light, altitude, road", () => {
+test("photoFacts: place heading, UTC date and time, altitude, no road row", () => {
   const f = photoFacts({
     location: "Kiruna", region: "Norrbotten", country: "Sweden",
     road: "Paksuniemivägen", altitude: 565.4,
@@ -84,7 +84,7 @@ test("photoFacts: place heading, UTC date and time, light, altitude, road", () =
   assert.equal(row("Taken"), "22 December 2026");
   assert.equal(row("Time"), "10:07 UTC");
   assert.equal(row("Altitude"), "565 m a.s.l.");
-  assert.equal(row("Near"), "Paksuniemivägen");
+  assert.equal(row("Near"), undefined); // the pin on the map says where
   assert.equal(row("Light"), undefined);
 });
 

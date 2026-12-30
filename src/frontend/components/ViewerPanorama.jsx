@@ -254,9 +254,27 @@ const ViewerPanorama = forwardRef(function ViewerPanorama(
       console.warn("switchTo failed:", e);
     }
 
+    // Report ready only once the first view is fully drawn (every visible
+    // tile loaded), not when the scene merely exists. The viewer's loading
+    // overlay then fades away onto a complete picture instead of onto black
+    // and half-loaded tiles. A fallback keeps one slow tile from blocking.
+    const stage = viewerRef.current?.stage();
+    let reported = false;
+    let readyFallback = null;
+    const onRenderComplete = (stable) => {
+      if (stable) reportReady();
+    };
+    const reportReady = () => {
+      if (reported || !isEffectActive) return;
+      reported = true;
+      stage?.removeEventListener("renderComplete", onRenderComplete);
+      clearTimeout(readyFallback);
+      onReady?.();
+    };
     if (isEffectActive) {
       setLoaded(true);
-      onReady?.();
+      stage?.addEventListener("renderComplete", onRenderComplete);
+      readyFallback = setTimeout(reportReady, 5000);
     }
 
     if (isEffectActive && viewerRef.current && autorotateRef.current) {
@@ -290,6 +308,8 @@ const ViewerPanorama = forwardRef(function ViewerPanorama(
 
     return () => {
       isEffectActive = false;
+      stage?.removeEventListener("renderComplete", onRenderComplete);
+      clearTimeout(readyFallback);
       if (fsTransitionRef.current) return;
       if (viewerRef.current && sceneRef.current) {
         try {

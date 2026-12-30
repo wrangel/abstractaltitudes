@@ -84,8 +84,14 @@ const Viewer = ({
       className={`${styles.viewer} ${hideCursor ? styles["hide-cursor"] : ""}`}
       ref={viewerRef}
       tabIndex={-1}
+      // Lets the gallery's zoom (utils/fadeIntoViewer.js) see the viewer open.
+      data-viewer=""
     >
-      {isLoading && <LoadingOverlay thumbnailUrl={item.thumbnailUrl} />}
+      {/* Always mounted, so it can fade out onto the finished picture.
+          No loading picture: a smaller or blurred stand-in that is then
+          swapped for the real one read as a jump (and a panorama's
+          thumbnail is the unrolled 360° strip, nothing like the view). */}
+      <LoadingOverlay hidden={!isLoading} />
 
       {(item.imagePath || item.panoPath || item.dziPath) && (
         <div

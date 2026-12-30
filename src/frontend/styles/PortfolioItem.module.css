@@ -3,7 +3,8 @@
 /* Outer tile: positions the glow and lifts on hover. Deliberately not
    overflow:hidden — the glow has to spill into the gap. */
 .portfolioItem {
-  margin-bottom: var(--gutter-size);
+  /* Fixed size, set inline from the justified rows. */
+  flex: none;
   cursor: pointer;
   position: relative;
   transition: transform var(--transition-duration) ease;
@@ -13,13 +14,16 @@
 .frame {
   position: relative;
   z-index: 1;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   border-radius: 3px;
 }
 
 .frame img {
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
   display: block;
   transition: transform calc(var(--transition-duration) * 2) ease;
 }
@@ -72,23 +76,6 @@
   }
 }
 
-/* ---- Tile mode (justified gallery) ---------------------------------- */
-
-.tile {
-  flex: none;
-  margin-bottom: 0;
-}
-
-.tile .frame {
-  width: 100%;
-  height: 100%;
-}
-
-.tile .frame img {
-  height: 100%;
-  object-fit: cover;
-}
-
 /* Place, country and altitude, only on hover or keyboard focus. */
 .caption {
   position: absolute;
@@ -113,8 +100,8 @@
   pointer-events: none;
 }
 
-.tile:hover .caption,
-.tile:focus-visible .caption {
+.portfolioItem:hover .caption,
+.portfolioItem:focus-visible .caption {
   opacity: 1;
   translate: 0 0;
 }
@@ -131,7 +118,7 @@
    support simply show the tiles. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .tile {
+    .portfolioItem {
       animation: reveal linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 35%;

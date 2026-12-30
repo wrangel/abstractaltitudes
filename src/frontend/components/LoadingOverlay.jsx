@@ -10,15 +10,18 @@ import styles from "../styles/LoadingOverlay.module.css";
  *
  * @param {Object} props - Component props
  * @param {string} [props.thumbnailUrl] - Optional URL of a thumbnail image to show while loading
+ * @param {boolean} [props.hidden] - Fade out (and stay mounted), instead of
+ *   vanishing at once when loading ends.
  * @returns {JSX.Element} An overlay with spinner and optional thumbnail
  */
-const LoadingOverlay = ({ thumbnailUrl }) => {
+const LoadingOverlay = ({ thumbnailUrl, hidden = false }) => {
   return (
     <div
-      className={styles.loadingOverlay}
+      className={`${styles.loadingOverlay} ${hidden ? styles.hidden : ""}`}
       role="status"
       aria-live="polite"
-      aria-busy="true"
+      aria-busy={!hidden}
+      aria-hidden={hidden || undefined}
     >
       {thumbnailUrl && (
         <img

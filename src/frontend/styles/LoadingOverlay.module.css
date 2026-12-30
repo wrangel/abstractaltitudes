@@ -11,6 +11,17 @@
   justify-content: center;
   align-items: center;
   z-index: 1050; /* Ensure it appears above other content */
+  transition: opacity 0.25s ease;
+}
+
+/* Loading done: fade away onto the finished picture rather than vanish. */
+.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.35s ease,
+    visibility 0s linear 0.35s;
 }
 
 .thumbnail {

@@ -6,21 +6,17 @@ import styles from "../styles/PortfolioItem.module.css";
 import { describeItem } from "../../shared/describeItem.mjs";
 import { sizedImageUrl, thumbnailSrcSet } from "../../shared/imageUrl.mjs";
 import { placeLine } from "../../shared/photoFacts.mjs";
-import { zoomIntoViewer } from "../utils/zoomIntoViewer";
+import { fadeIntoViewer } from "../utils/fadeIntoViewer";
 
 /**
- * One clickable gallery thumbnail. Renders nothing if the item has no image.
- *
- * With width and height (the justified gallery) it is a fixed-size tile with
- * a place caption on hover, a gentle reveal while scrolling, and a zoom into
- * the viewer on click. Without them (the classic masonry) it behaves as
- * before.
+ * One clickable gallery tile at a fixed size (set by the justified rows),
+ * with a place caption on hover, a gentle reveal while scrolling, and a fade
+ * to black into the viewer on click. Renders nothing if the item has no
+ * image.
  */
 const PortfolioItem = memo(({ item, onItemClick, width, height }) => {
-  const imgRef = useRef(null);
-  const isTile = Number.isFinite(width) && Number.isFinite(height);
 
-  // While a zoom is in flight, further clicks are ignored.
+  // While the fade runs, further clicks are ignored.
   const flyingRef = useRef(false);
 
   const open = useCallback(() => {
@@ -29,12 +25,9 @@ const PortfolioItem = memo(({ item, onItemClick, width, height }) => {
       flyingRef.current = false;
       onItemClick(item);
     };
-    if (isTile) {
-      flyingRef.current = true;
-      if (zoomIntoViewer(imgRef.current, openViewer)) return;
-    }
-    openViewer();
-  }, [isTile, item, onItemClick]);
+    flyingRef.current = true;
+    if (!fadeIntoViewer(openViewer)) openViewer();
+  }, [item, onItemClick]);
 
   const handleClick = open;
 
@@ -56,21 +49,18 @@ const PortfolioItem = memo(({ item, onItemClick, width, height }) => {
   // Both of these used to be the raw Mongo ObjectId — useless to screen
   // readers and to Google Images alike.
   const description = describeItem(item);
-  const caption = isTile ? placeLine(item) : "";
+  const caption = placeLine(item);
 
   return (
     <div
-      className={`${styles.portfolioItem} ${isTile ? styles.tile : ""}`}
-      style={isTile ? { width: `${width}px`, height: `${height}px` } : undefined}
+      className={styles.portfolioItem}
+      style={{ width: `${width}px`, height: `${height}px` }}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       role="button"
       tabIndex={0}
       aria-label={`View ${description}`}
     >
-      {/* sizes mirrors PortfolioGrid's column maths: 1 column up to 768px,
-          2 up to 900px, 3 above. Without it the browser assumes 100vw and
-          picks a needlessly large variant. */}
       {/* Ambient glow: the photo's own colours, blurred, spilling into the
           gap around it. A 64 px variant is plenty once blurred (~1 KB). */}
       <img
@@ -83,14 +73,9 @@ const PortfolioItem = memo(({ item, onItemClick, width, height }) => {
       />
       <div className={styles.frame}>
         <img
-          ref={imgRef}
           src={sizedImageUrl(item.thumbnailUrl, 480)}
           srcSet={thumbnailSrcSet(item.thumbnailUrl)}
-          sizes={
-            isTile
-              ? `${Math.ceil(width)}px`
-              : "(max-width: 768px) 100vw, (max-width: 900px) 50vw, 33vw"
-          }
+          sizes={`${Math.ceil(width)}px`}
           alt={description}
           loading="lazy"
           decoding="async"
@@ -116,8 +101,8 @@ PortfolioItem.propTypes = {
     altitude: PropTypes.number,
   }).isRequired,
   onItemClick: PropTypes.func.isRequired,
-  width: PropTypes.number,
-  height: PropTypes.number,
+  width: PropTypes.number.isRequired,
+  height: PropTypes.number.isRequired,
 };
 
 export default PortfolioItem;

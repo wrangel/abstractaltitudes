@@ -9,7 +9,7 @@
  * @returns {{ title: string, subtitle: string, rows: {label: string, value: string}[] }}
  */
 export function photoFacts(item = {}) {
-  const { location, region, country, road, altitude, dateTime } = item;
+  const { location, region, country, altitude, dateTime } = item;
 
   const title = location || region || country || "Somewhere";
   const subtitle = [region, country]
@@ -42,7 +42,6 @@ export function photoFacts(item = {}) {
   if (Number.isFinite(altitude)) {
     rows.push({ label: "Altitude", value: `${Math.round(altitude)} m a.s.l.` });
   }
-  if (road) rows.push({ label: "Near", value: road });
 
   return { title, subtitle, rows };
 }

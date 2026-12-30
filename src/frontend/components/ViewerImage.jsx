@@ -7,7 +7,6 @@ import styles from "../styles/ViewerImage.module.css";
  * Handles high-resolution Deep Zoom Images (DZI) using OpenSeadragon.
  */
 const ViewerImage = ({ actualUrl, thumbnailUrl, name, onLoad }) => {
-  const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
 
   const viewerRef = useRef(null);
@@ -40,20 +39,32 @@ const ViewerImage = ({ actualUrl, thumbnailUrl, name, onLoad }) => {
         drawer: "canvas",
         // Optimization for mobile memory
         maxImageCacheCount: 50,
+        // Sharper tiles fade in over the coarse ones instead of popping.
+        blendTime: 0.4,
       });
 
+      // Report loaded once the first tiles are on screen, so the loading
+      // overlay fades onto a picture rather than onto black. Waiting for every
+      // tile (fully loaded) made the photo take far too long to appear; the
+      // sharper tiles now blend in softly instead (blendTime above).
+      let reported = false;
+      let fallback = null;
+      const report = () => {
+        if (reported || isDestroyed) return;
+        reported = true;
+        clearTimeout(fallback);
+        osdInstance.current?.removeHandler("tile-drawn", report);
+        if (onLoad) onLoad();
+      };
+      osdInstance.current.addHandler("tile-drawn", report);
       osdInstance.current.addHandler("open", () => {
-        if (!isDestroyed) {
-          setIsLoading(false);
-          if (onLoad) onLoad();
-        }
+        if (!isDestroyed) fallback = setTimeout(report, 1500);
       });
 
       osdInstance.current.addHandler("open-failed", (error) => {
         if (!isDestroyed) {
           console.error("❌ OpenSeadragon failed:", error);
           setHasError(true);
-          setIsLoading(false);
         }
       });
     };
@@ -127,22 +138,6 @@ const ViewerImage = ({ actualUrl, thumbnailUrl, name, onLoad }) => {
         overflow: "hidden",
       }}
     >
-      {isLoading && (
-        <img
-          src={thumbnailUrl}
-          alt="Loading"
-          style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            objectFit: "contain",
-            zIndex: 1040,
-            filter: "blur(12px)",
-            opacity: 0.7,
-          }}
-        />
-      )}
       <div
         ref={viewerRef}
         style={{ width: "100%", height: "100%", zIndex: 1050 }}

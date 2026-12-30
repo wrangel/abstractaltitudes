@@ -71,9 +71,6 @@ function processDocument(doc, presignedUrls) {
     location: doc.location,
     region: doc.region,
     country: doc.country,
-    // For the info popup, which lays the facts out itself instead of showing
-    // the preformatted string. Leading ", " is an artefact of geocoding.
-    road: doc.road ? doc.road.replace(/^,\s*/, "") : undefined,
     altitude: doc.altitude,
     latitude: doc.latitude,
     longitude: doc.longitude,

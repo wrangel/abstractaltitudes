@@ -1,7 +1,6 @@
 // src/frontend/pages/Grid.jsx
 
 import React, { useCallback, useMemo, useState, lazy, Suspense } from "react";
-import PortfolioGrid from "../components/PortfolioGrid";
 import JustifiedGallery from "../components/JustifiedGallery";
 import FilterBar from "../components/FilterBar";
 import { filterItems } from "../../shared/galleryFilters.mjs";
@@ -27,13 +26,8 @@ import {
 // so the WebGL context preservation below is unaffected.
 const PopupViewer = lazy(() => import("../components/PopupViewer"));
 
-// ?layout=classic shows the earlier masonry grid, to compare the two.
-const useClassicLayout = () =>
-  new URLSearchParams(window.location.search).get("layout") === "classic";
-
 function Grid() {
   const { items, isLoading, error, refetch } = useItems();
-  const classic = useMemo(useClassicLayout, []);
 
   // Filters live in state only: the URL already carries /photo/<slug>, and a
   // reload showing the whole gallery again is the least surprising default.
@@ -94,20 +88,10 @@ function Grid() {
               onChange={setFilters}
               shown={visibleItems.length}
             />
-            {classic ? (
-              /* Masonic caches cell positions per item index; remount on a
-                 filter change instead of letting it reuse stale positions. */
-              <PortfolioGrid
-                key={JSON.stringify(filters)}
-                items={visibleItems}
-                onItemClick={onItemClick}
-              />
-            ) : (
-              <JustifiedGallery
-                items={visibleItems}
-                onItemClick={onItemClick}
-              />
-            )}
+            <JustifiedGallery
+              items={visibleItems}
+              onItemClick={onItemClick}
+            />
           </ErrorBoundary>
         ) : (
           <p>No items to display.</p>

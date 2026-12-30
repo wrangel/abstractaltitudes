@@ -1,7 +1,9 @@
 // src/frontend/pages/Grid.jsx
 
-import React, { useCallback, lazy, Suspense } from "react";
+import React, { useCallback, useMemo, useState, lazy, Suspense } from "react";
 import PortfolioGrid from "../components/PortfolioGrid";
+import FilterBar from "../components/FilterBar";
+import { filterItems } from "../../shared/galleryFilters.mjs";
 import { useItems } from "../hooks/useItems";
 import { useItemViewer } from "../hooks/useItemViewer";
 import { useClickCounter } from "../hooks/useClickCounter";
@@ -26,20 +28,31 @@ const PopupViewer = lazy(() => import("../components/PopupViewer"));
 function Grid() {
   const { items, isLoading, error, refetch } = useItems();
 
+  // Filters live in state only: the URL already carries /photo/<slug>, and a
+  // reload showing the whole gallery again is the least surprising default.
+  const [filters, setFilters] = useState({});
+  const visibleItems = useMemo(
+    () => filterItems(items, filters),
+    [items, filters],
+  );
+
   const {
     selectedItem,
+    navigationList,
     isModalOpen,
     handleItemClick,
     handleClosePopup,
     handleNextItem,
     handlePreviousItem,
-  } = useItemViewer(items);
+  } = useItemViewer(items, visibleItems);
 
   const { recordClick } = useClickCounter();
 
-  const currentIndex = items.findIndex((item) => item.id === selectedItem?.id);
+  const currentIndex = navigationList.findIndex(
+    (item) => item.id === selectedItem?.id,
+  );
   const isFirst = currentIndex === 0;
-  const isLast = currentIndex === items.length - 1;
+  const isLast = currentIndex === navigationList.length - 1;
 
   const onItemClick = useCallback(
     (item) => {
@@ -68,7 +81,19 @@ function Grid() {
       <div className={styles.Grid}>
         {items.length > 0 ? (
           <ErrorBoundary>
-            <PortfolioGrid items={items} onItemClick={onItemClick} />
+            <FilterBar
+              items={items}
+              filters={filters}
+              onChange={setFilters}
+              shown={visibleItems.length}
+            />
+            {/* Masonic caches cell positions per item index; remount on a
+                filter change instead of letting it reuse stale positions. */}
+            <PortfolioGrid
+              key={JSON.stringify(filters)}
+              items={visibleItems}
+              onItemClick={onItemClick}
+            />
           </ErrorBoundary>
         ) : (
           <p>No items to display.</p>

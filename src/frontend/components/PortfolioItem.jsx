@@ -43,14 +43,26 @@ const PortfolioItem = memo(({ item, onItemClick }) => {
       {/* sizes mirrors PortfolioGrid's column maths: 1 column up to 768px,
           2 up to 900px, 3 above. Without it the browser assumes 100vw and
           picks a needlessly large variant. */}
+      {/* Ambient glow: the photo's own colours, blurred, spilling into the
+          gap around it. A 64 px variant is plenty once blurred (~1 KB). */}
       <img
-        src={sizedImageUrl(item.thumbnailUrl, 480)}
-        srcSet={thumbnailSrcSet(item.thumbnailUrl)}
-        sizes="(max-width: 768px) 100vw, (max-width: 900px) 50vw, 33vw"
-        alt={description}
+        className={styles.glow}
+        src={sizedImageUrl(item.thumbnailUrl, 64)}
+        alt=""
+        aria-hidden="true"
         loading="lazy"
         decoding="async"
       />
+      <div className={styles.frame}>
+        <img
+          src={sizedImageUrl(item.thumbnailUrl, 480)}
+          srcSet={thumbnailSrcSet(item.thumbnailUrl)}
+          sizes="(max-width: 768px) 100vw, (max-width: 900px) 50vw, 33vw"
+          alt={description}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
     </div>
   );
 });

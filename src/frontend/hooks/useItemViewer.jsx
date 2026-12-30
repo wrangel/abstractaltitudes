@@ -28,7 +28,7 @@ function slugFromPath(pathname) {
  * history/address-bar concern — no component ever unmounts as a result, which
  * is what keeps ViewerPanorama's WebGL context alive across opens.
  */
-export const useItemViewer = (items = []) => {
+export const useItemViewer = (items = [], navigationItems = items) => {
   const [selectedItemId, setSelectedItemId] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -137,33 +137,46 @@ export const useItemViewer = (items = []) => {
     setIsModalOpen(false);
   }, []);
 
-  const handleNextItem = useCallback(() => {
-    if (!Array.isArray(items)) return;
+  // Next/previous follow the gallery as the visitor sees it (filtered), but
+  // the selection itself is looked up in all items, so a deep link to a photo
+  // outside the current filter still opens — and then steps through all.
+  const listFor = useCallback(
+    (currentId) =>
+      Array.isArray(navigationItems) &&
+      navigationItems.some((item) => item.id === currentId)
+        ? navigationItems
+        : Array.isArray(items)
+          ? items
+          : [],
+    [items, navigationItems],
+  );
 
+  const handleNextItem = useCallback(() => {
     setSelectedItemId((currentId) => {
-      const currentIdx = items.findIndex((item) => item.id === currentId);
-      if (currentIdx >= 0 && currentIdx < items.length - 1) {
-        return items[currentIdx + 1].id;
+      const list = listFor(currentId);
+      const currentIdx = list.findIndex((item) => item.id === currentId);
+      if (currentIdx >= 0 && currentIdx < list.length - 1) {
+        return list[currentIdx + 1].id;
       }
       return currentId;
     });
-  }, [items]);
+  }, [listFor]);
 
   const handlePreviousItem = useCallback(() => {
-    if (!Array.isArray(items)) return;
-
     setSelectedItemId((currentId) => {
       if (!currentId) return currentId;
-      const currentIdx = items.findIndex((item) => item.id === currentId);
+      const list = listFor(currentId);
+      const currentIdx = list.findIndex((item) => item.id === currentId);
       if (currentIdx > 0) {
-        return items[currentIdx - 1].id;
+        return list[currentIdx - 1].id;
       }
       return currentId;
     });
-  }, [items]);
+  }, [listFor]);
 
   return {
     selectedItem,
+    navigationList: listFor(selectedItemId),
     isModalOpen,
     handleItemClick,
     handleClosePopup,

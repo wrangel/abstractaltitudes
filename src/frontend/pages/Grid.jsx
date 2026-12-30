@@ -102,17 +102,6 @@ function Grid() {
 
         <footer className={styles.finalFooter}>
           <div className={styles.footerContent}>
-            {/* The photographer, on a line of their own above everything. */}
-            <p className={styles.photographer}>
-              <a
-                href="https://github.com/wrangel"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {PHOTOGRAPHER}
-              </a>
-            </p>
-
             <div className={styles.footerLinks}>
               <a href={mailtoUrl()} className={styles.contactLink}>
                 Get in touch

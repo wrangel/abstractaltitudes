@@ -4,6 +4,7 @@ import useWindowHeight from "../hooks/useWindowHeight";
 import styles from "../styles/Home.module.css";
 import { hasWebGL } from "../utils/webglSupport";
 import { sizedImageUrl, thumbnailSrcSet } from "../../shared/imageUrl.mjs";
+import { PHOTOGRAPHER } from "../../shared/links.mjs";
 
 const ViewerPanorama = lazy(() => import("../components/ViewerPanorama"));
 // See the note in Grid.jsx: keeps OpenSeadragon out of the initial download.
@@ -112,6 +113,21 @@ const Home = () => {
   // two instances never hold the WebGL context simultaneously.
   const showBackgroundPano = canUsePano && !!backgroundPano;
 
+  // "Where is that?" for the picture behind the title: place, country and
+  // altitude above sea level, quietly at the bottom.
+  const backgroundItem = showBackgroundPano ? backgroundPano : backgroundImage;
+  const backgroundCaption = backgroundItem
+    ? [
+        backgroundItem.location || backgroundItem.region,
+        backgroundItem.country,
+        Number.isFinite(backgroundItem.altitude)
+          ? `${Math.round(backgroundItem.altitude)} m`
+          : null,
+      ]
+        .filter((part, i, all) => part && all.indexOf(part) === i)
+        .join(" · ")
+    : "";
+
   // No <title>/<meta> here on purpose: this is the only page, so index.html
   // is the single source of truth. Per-photo pages should render <title> and
   // <meta> tags inline — React 19 hoists them into <head> natively, no
@@ -177,15 +193,26 @@ const Home = () => {
             onClick={openBackgroundViewer}
             role="button"
             tabIndex={0}
-            aria-label="View this portfolio item"
+            aria-label="Open the photograph in the background"
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") openBackgroundViewer();
             }}
           >
             <h1>Abstract Altitudes</h1>
-            <h2>Drone Photography</h2>
+            <span className={styles.rule} aria-hidden="true" />
+            <h2>
+              Aerial photographs and 360° panoramas{" "}
+              <span className={styles.subtitleBreak}>
+                of often inaccessible places
+              </span>
+              <span className={styles.byline}>by {PHOTOGRAPHER}</span>
+            </h2>
           </div>
         </div>
+
+        {backgroundCaption && (
+          <p className={styles.caption}>{backgroundCaption}</p>
+        )}
 
         <div
           className="scroll-indicator"

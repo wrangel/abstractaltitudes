@@ -54,17 +54,65 @@
   pointer-events: none;
 }
 
+/* No box: the title sits on the panorama itself, with a soft, feathered
+   shade behind it (like the calm zone behind the filter bar) so it stays
+   legible on bright skies and snow. */
 .contentOverlay {
-  background-color: var(--overlay-bg-medium);
-  backdrop-filter: blur(8px);
-  border-radius: var(--overlay-border-radius);
-  padding: 2rem;
+  padding: 2rem 3rem;
   display: flex;
   flex-direction: column;
   align-items: center;
-  box-shadow: var(--overlay-box-shadow);
   z-index: 2;
   position: relative;
+  isolation: isolate;
+}
+
+.contentOverlay::before {
+  content: "";
+  position: absolute;
+  inset: -3rem -5rem;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgba(0, 0, 0, 0.58) 0%,
+    rgba(0, 0, 0, 0.4) 55%,
+    transparent 100%
+  );
+}
+
+/* A single hairline between title and subtitle, like one contour line. */
+.rule {
+  display: block;
+  width: 3.5rem;
+  height: 1px;
+  margin: 1.1rem auto 1.2rem;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+/* Place and altitude of the picture behind the title. */
+.caption {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--spacing-large) * 2 + 2.5rem);
+  translate: -50% 0;
+  margin: 0;
+  z-index: 2;
+  white-space: nowrap;
+  font-size: 0.68rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-color);
+  opacity: 0.75;
+  text-shadow: var(--text-shadow-heavy);
+  pointer-events: none;
+  padding: 0.9rem 2.5rem;
+  background: radial-gradient(
+    closest-side,
+    rgba(0, 0, 0, 0.5),
+    transparent
+  );
 }
 
 .textWrapper {
@@ -109,12 +157,37 @@
   -moz-osx-font-smoothing: grayscale !important;
 }
 
+/* Subtitle in the filter bar's spaced small capitals; the name below it in
+   the title's thin weight. */
 .Home h2 {
-  font-family: "Inter Variable", sans-serif !important;
-  font-weight: 100 !important;
-  font-style: italic !important;
-  -webkit-font-smoothing: antialiased !important;
-  opacity: 0.88 !important;
+  font-family: "Inter Variable", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  line-height: 1.6;
+  text-wrap: balance;
+  max-width: 36rem;
+  margin-inline: auto;
+  -webkit-font-smoothing: antialiased;
+  opacity: 0.85;
+}
+
+/* Wide screens: always break before "of often inaccessible places". */
+@media (min-width: 769px) {
+  .subtitleBreak {
+    display: block;
+  }
+}
+
+.byline {
+  display: block;
+  margin-top: 0.55rem;
+  font-weight: 200;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  text-transform: none;
 }
 
 .scroll-indicator * {
@@ -124,13 +197,12 @@
 
 .Home h1 {
   font-size: var(--font-size-large);
-  margin: 0 0 0.5rem 0;
+  margin: 0;
   line-height: 1.2;
 }
 
 .Home h2 {
-  font-size: var(--font-size-medium);
-  margin: 0.5rem 0 0 0;
+  margin: 0 auto;
 }
 
 .break {
@@ -148,5 +220,14 @@
 @media (max-width: 768px) {
   .Home h1 {
     font-size: var(--font-size-medium);
+  }
+
+  .Home h2 {
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+  }
+
+  .contentOverlay {
+    padding: 1.5rem 1rem;
   }
 }

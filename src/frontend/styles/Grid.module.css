@@ -45,6 +45,27 @@
 /* Contact link */
 /* Footer links are adjacent inline-blocks and JSX drops the newline between
    them, so they need an explicit gap or they render fused together. */
+.photographer {
+  margin: 0 0 1.75rem;
+  font-size: 1.15rem;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+}
+
+.photographer a {
+  color: var(--text-color);
+  text-decoration: none;
+  opacity: 0.9;
+  transition:
+    opacity var(--transition-duration),
+    color var(--transition-duration);
+}
+
+.photographer a:hover {
+  opacity: 1;
+  color: var(--primary-color);
+}
+
 .footerLinks {
   display: flex;
   flex-wrap: wrap;

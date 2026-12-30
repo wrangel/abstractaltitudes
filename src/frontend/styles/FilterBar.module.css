@@ -7,7 +7,10 @@
   flex-wrap: wrap;
   justify-content: center;
   align-items: baseline;
-  gap: 0.4rem 1.6rem;
+  /* No row gap: the space between lines comes from the groups' own
+     padding, so the zero-height line break (.lineBreak) adds nothing and
+     all lines sit the same distance apart. */
+  gap: 0 1.6rem;
   max-width: 1100px;
   margin: 0 auto calc(var(--spacing-large) * 1.5);
   padding: 0 var(--spacing-medium);
@@ -37,6 +40,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.2rem 0.9rem;
+  padding-block: 0.2rem;
 }
 
 /* A faint dot between groups, as in a sentence. Countries get a line of
@@ -159,7 +163,7 @@
     overflow-x: auto;
     scrollbar-width: none;
     width: 100%;
-    padding: 0 var(--spacing-medium);
+    padding: 0.2rem var(--spacing-medium);
   }
 
   .group::-webkit-scrollbar {

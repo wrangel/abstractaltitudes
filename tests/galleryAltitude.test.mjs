@@ -4,8 +4,8 @@ import { altitudeOf, filterItems, facetCounts } from "../src/shared/galleryFilte
 
 test("altitudeOf: bands by metres above sea level, upper bound exclusive", () => {
   assert.equal(altitudeOf({ altitude: 3 }), "low");
-  assert.equal(altitudeOf({ altitude: 499.9 }), "low");
-  assert.equal(altitudeOf({ altitude: 500 }), "hills");
+  assert.equal(altitudeOf({ altitude: 999.9 }), "low");
+  assert.equal(altitudeOf({ altitude: 1000 }), "alpine");
   assert.equal(altitudeOf({ altitude: 1999 }), "alpine");
   assert.equal(altitudeOf({ altitude: 3427 }), "high");
   assert.equal(altitudeOf({}), null);

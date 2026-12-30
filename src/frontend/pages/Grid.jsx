@@ -107,13 +107,6 @@ function Grid() {
                 Get in touch
               </a>
 
-              {/* Plain link, not a modal: /places/ is a prerendered static
-                  page outside the SPA. It also gives crawlers a path from
-                  the gallery down to the per-photo pages. */}
-              <a href="/places/" className={styles.contactLink}>
-                Browse by location
-              </a>
-
               <a href="/license/" className={styles.contactLink}>
                 Licensing
               </a>

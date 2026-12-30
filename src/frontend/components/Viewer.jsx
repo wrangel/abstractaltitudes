@@ -31,6 +31,11 @@ const Viewer = ({
   const fsResizeTimerRef = useRef(null);
   const [showMetadata, setShowMetadata] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  // False until the first picture is drawn. Until then the whole viewer is
+  // transparent, so it dissolves in over what was behind (the dimmed gallery,
+  // the home page) instead of rising out of black. Later items load behind
+  // the loading overlay as before.
+  const [entered, setEntered] = useState(false);
 
   // Reset loading state whenever the item changes
   useEffect(() => {
@@ -44,7 +49,10 @@ const Viewer = ({
     () => setShowMetadata((prev) => !prev),
     [],
   );
-  const handleContentLoaded = useCallback(() => setIsLoading(false), []);
+  const handleContentLoaded = useCallback(() => {
+    setIsLoading(false);
+    setEntered(true);
+  }, []);
   const handleCloseMetadata = useCallback(() => setShowMetadata(false), []);
 
   const toggleFullScreen = useCallback(() => {
@@ -81,17 +89,19 @@ const Viewer = ({
 
   return (
     <div
-      className={`${styles.viewer} ${hideCursor ? styles["hide-cursor"] : ""}`}
+      className={`${styles.viewer} ${entered ? "" : styles.entering} ${
+        hideCursor ? styles["hide-cursor"] : ""
+      }`}
       ref={viewerRef}
       tabIndex={-1}
-      // Lets the gallery's zoom (utils/fadeIntoViewer.js) see the viewer open.
-      data-viewer=""
+      // Lets the gallery (utils/fadeIntoViewer.js) see the viewer appear.
+      data-viewer={entered ? "entered" : "loading"}
     >
       {/* Always mounted, so it can fade out onto the finished picture.
           No loading picture: a smaller or blurred stand-in that is then
           swapped for the real one read as a jump (and a panorama's
           thumbnail is the unrolled 360° strip, nothing like the view). */}
-      <LoadingOverlay hidden={!isLoading} opaque />
+      <LoadingOverlay hidden={!isLoading || !entered} opaque />
 
       {(item.imagePath || item.panoPath || item.dziPath) && (
         <div

@@ -10,6 +10,27 @@
   overflow: hidden;
   z-index: 1000; /* High z-index to cover the gallery */
   display: block;
+  transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* First picture still loading: see-through, then dissolves in (above).
+   Takes no input meanwhile, children included: the photo viewer's canvas
+   asks for pointer-events itself, caught the mouse while still invisible,
+   and the tile under it lost its hover, shrinking back before the picture
+   came in. */
+.entering {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.entering * {
+  pointer-events: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewer {
+    transition: none;
+  }
 }
 
 /* Ensure the hide-cursor logic applies to the OSD canvas specifically */

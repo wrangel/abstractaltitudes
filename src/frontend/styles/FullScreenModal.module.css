@@ -6,11 +6,21 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: var(--overlay-bg-color);
+  /* Transparent: the viewer inside is opaque black itself, and a dark
+     modal would darken the page at once, before the picture is there. */
+  background-color: transparent;
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 1000;
+}
+
+/* While the viewer inside is still invisible (loading), the modal takes no
+   input either: it would catch the mouse, and the tile under it would lose
+   its hover and shrink back before the picture came in. */
+.fullscreenOverlay:has([data-viewer="loading"]),
+.fullscreenOverlay:has([data-viewer="loading"]) * {
+  pointer-events: none !important;
 }
 
 .fullscreenContent {

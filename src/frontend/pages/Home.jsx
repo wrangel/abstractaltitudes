@@ -201,7 +201,8 @@ const Home = () => {
             <h1>Abstract Altitudes</h1>
             <span className={styles.rule} aria-hidden="true" />
             <h2>
-              Aerial photographs and 360° panoramas
+              Aerial photographs and 360° panoramas of often inaccessible
+              places
               <span className={styles.byline}>by {PHOTOGRAPHER}</span>
             </h2>
           </div>

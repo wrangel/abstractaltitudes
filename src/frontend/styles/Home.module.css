@@ -168,6 +168,8 @@
   text-transform: uppercase;
   line-height: 1.6;
   text-wrap: balance;
+  max-width: 36rem;
+  margin-inline: auto;
   -webkit-font-smoothing: antialiased;
   opacity: 0.85;
 }
@@ -193,7 +195,7 @@
 }
 
 .Home h2 {
-  margin: 0;
+  margin: 0 auto;
 }
 
 .break {

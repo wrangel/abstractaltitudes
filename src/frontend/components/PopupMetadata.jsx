@@ -115,7 +115,13 @@ const PopupMetadata = ({ item, onClose, isVisible }) => {
   const googleMapsUrl = `https://www.google.com/maps/embed/v1/view?key=${
     import.meta.env.VITE_GOOGLE_MAPS_API_KEY
   }&center=${latitude},${longitude}&zoom=${zoomLevel}&maptype=satellite`;
-  const googleMapsLink = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
+  // Opens Google Maps in satellite view with a pin on the spot. The
+  // documented api=1 links offer either a pin (search) or satellite
+  // (basemap, no pin), not both; this long form does, and has been stable
+  // for years. "1500m" is the height of the view; "!3m1!1e3" the satellite
+  // layer. The Google Maps app on phones may open it in its own default
+  // layer.
+  const googleMapsLink = `https://www.google.com/maps/place/${latitude},${longitude}/@${latitude},${longitude},1500m/data=!3m1!1e3`;
 
   const facts = photoFacts(item);
 
